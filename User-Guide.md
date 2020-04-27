@@ -249,11 +249,26 @@ public class Post {
 - 1:N 관계(n_board -> n_post)는 JOIN 했을 때, n_post 의 연결 갯수만큼 기준 테이블 "n_board" 의 ROW 결과가 중복됩니다.
     > (연관관계 데이터가 없을 수도 있다면, `LEFT OUTER JOIN` 으로 작성해야 합니다.)
 
-- EntityRowMapper
+### EntityRowMapper
 Spring Data JDBC 의 CrudRepository 에서 사용하는 RowMapper 입니다.
 `SELECT` 조회 결과 ROW 단위로 결과 객체를 매핑합니다.
+- EntityRowMapper 는 SQL 조회 결과를 ROW 단위로 1:1 연관관계까지 매핑합니다.
+- 1:N 연관관계는 추가 SQL 을 실행(EAGER)해서 결과를 매핑합니다.
+- SQL 을 직접 작성할 때, 1:1 연관관계까지 `SELECT` 구문과 `FROM` 구문(JOIN 포함)을 작성해줘야 합니다.
 
+```sql
+SELECT n_board.id AS id, n_board.name AS name, audit.id AS audit_id, audit.name AS audit_name
+FROM n_board
+LEFT OUTER JOIN n_audit AS audit
+WHERE id = :id
+```
 
+- `n_post` 과의 1:N 연관관계는 추가 SQL 이 자동으로 실행되면서 결과가 매핑됩니다.
+```sql
+SELECT n_post.id AS id, n_post.title AS title, n_post.content AS content
+FROM n_post
+WHERE n_post.board_id = :boardId
+```
 
 
 ## SqlGeneratorSupport (SqlAware)
