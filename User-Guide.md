@@ -1,46 +1,24 @@
-- [Spring Boot Starter Data JDBC Plus SQL](#spring-boot-starter-data-jdbc-plus-sql)
-  * [Gradle / Maven Dependency](#gradle---maven-dependency)
-  * [JdbcRepositorySupport, JdbcDaoSupport](#jdbcrepositorysupport--jdbcdaosupport)
-  * [EntityRowMapper, AggregateResultSetExtractor](#entityrowmapper--aggregateresultsetextractor)
-    + [EntityRowMapper](#entityrowmapper)
-    + [AggregateResultSetExtractor](#aggregateresultsetextractor)
-  * [SqlGeneratorSupport (SqlAware)](#sqlgeneratorsupport--sqlaware-)
-  * [SqlParameterSource](#sqlparametersource)
-  * [SingleValueSelectTrait](#singlevalueselecttrait)
-  * [SqlParameterSourceFactory](#sqlparametersourcefactory)
-    + [DefaultSqlParameterSourceFactory](#defaultsqlparametersourcefactory)
-    + [EntityConvertibleSqlParameterSourceFactory](#entityconvertiblesqlparametersourcefactory)
-    + [ConvertibleParameterSourceFactory](#convertibleparametersourcefactory)
-    + [JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)](#jdbcparametersourceconverter--defaultjdbcparametersourceconverter-)
-- [Spring Boot Starter Data JDBC Plus Repository](#spring-boot-starter-data-jdbc-plus-repository)
-  * [JdbcRepository](#jdbcrepository)
-  * [Reactive Type Support](#reactive-type-support)
-
-<small><i><a href='http://ecotrust-canada.github.io/markdown-toc/'>Table of contents generated with markdown-toc</a></i></small>
-
-
-
 # Contents
 
-1. [Spring Boot Starter Data JDBC Plus SQL](https://github.com/naver/spring-jdbc-plus/wiki/User-Guide#spring-boot-starter-data-jdbc-plus-sql)
-    1. Gradle / Maven Dependency
-    2. JdbcRepositorySupport, JdbcDaoSupport
-    3. EntityRowMapper, AggregateResultSetExtractor
-        1. EntityRowMapper
-        2. AggregateResultSetExtractor
-    4. SqlGeneratorSupport (SqlAware)
-    5. SqlParameterSource
-    6. SingleValueSelectTrait
-    7. SqlParameterSourceFactory
-        1. DefaultSqlParameterSourceFactory
-        2. EntityConvertibleSqlParameterSourceFactory
-        3. ConvertibleParameterSourceFactory
-        4. JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)
+1. [Spring Boot Starter Data JDBC Plus SQL](#spring-boot-starter-data-jdbc-plus-sql)
+  1. [Gradle / Maven Dependency](#gradle---maven-dependency)
+  2. [JdbcRepositorySupport, JdbcDaoSupport](#jdbcrepositorysupport--jdbcdaosupport)
+  3. [EntityRowMapper, AggregateResultSetExtractor](#entityrowmapper--aggregateresultsetextractor)
+    1. [EntityRowMapper](#entityrowmapper)
+    2. [AggregateResultSetExtractor](#aggregateresultsetextractor)
+  4. [SqlGeneratorSupport (SqlAware)](#sqlgeneratorsupport--sqlaware-)
+  5. [SqlParameterSource](#sqlparametersource)
+  6. [SingleValueSelectTrait](#singlevalueselecttrait)
+  7. [SqlParameterSourceFactory](#sqlparametersourcefactory)
+    1. [DefaultSqlParameterSourceFactory](#defaultsqlparametersourcefactory)
+    2. [EntityConvertibleSqlParameterSourceFactory](#entityconvertiblesqlparametersourcefactory)
+    3. [ConvertibleParameterSourceFactory](#convertibleparametersourcefactory)
+    4. [JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)](#jdbcparametersourceconverter--defaultjdbcparametersourceconverter-)
+2. [Spring Boot Starter Data JDBC Plus Repository](#spring-boot-starter-data-jdbc-plus-repository)
+  1. [JdbcRepository](#jdbcrepository)
+  2. [Reactive Type Support](#reactive-type-support)
 
-2. Spring Boot Starter Data JDBC Plus Repository
-    1. JdbcRepository
-    2. Reactive Type Support
-    3. JdbcReactiveSupport
+---
 
 # Spring Boot Starter Data JDBC Plus SQL
 
