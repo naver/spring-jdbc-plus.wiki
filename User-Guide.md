@@ -239,8 +239,8 @@ public List<Order> findByPurchaserNo(String purchaserNo, OrderCriteria criteria)
 }
 ```
 
-(1) beanParameterSource: parameter 객체의 getter 를 사용해서 binding 할 수 있다.
-(2) mapParameterSource: map 에 key/value 를 파라미터로 전달해서 binding 할 수 있다.
-(3) entityParameterSource: Spring Data JDBC 의 매핑 정보를 사용해서 파라미터 binding 할 수 있다. (@Column)
-(4) compositeSqlParameterSource: 복합 SqlParameterSource 를 조합한 파라미터로 전달해서 binding 할 수 있다.
+- beanParameterSource: parameter 객체의 getter 를 사용해서 binding 할 수 있다.
+- mapParameterSource: map 에 key/value 를 파라미터로 전달해서 binding 할 수 있다.
+- entityParameterSource: Spring Data JDBC 의 매핑 정보를 사용해서 파라미터 binding 할 수 있다. (@Column)
+- compositeSqlParameterSource: 복합 SqlParameterSource 를 조합한 파라미터로 전달해서 binding 할 수 있다.
 
