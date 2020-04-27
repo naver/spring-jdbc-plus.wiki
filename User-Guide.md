@@ -298,8 +298,20 @@ ORDER BY board_index
 
 ## SqlGeneratorSupport (SqlAware)
 
-SQL 작성을 지원하는 `SqlProvider` 를 제공합니다.
+SQL 작성을 지원하는 `SqlProvider` 를 주입 받아서 제공합니다.
 `SqlProvider` 는 `columns`, `tables`, `aggregateColumns`, `aggregateTables` 메소드를 제공한다.
+
+- JdbcRepositorySupport, JdbcDaoSupport 의 `sqls` 메소드를 사용하여, `SqlProvider` 를 주입 받을 수 있습니다.
+```java
+public class BoardRepositoryImpl extends JdbcRepositorySupport<Board> implements BoardRepositoryCustom {
+	private final BoardSql sqls;
+
+	public BoardRepositoryImpl(EntityJdbcProvider entityJdbcProvider) {
+		super(Board.class, entityJdbcProvider);
+		this.sql = super.sqls(BoardSql::new);    // BoardSql 생성 및 SqlProvider 객체 주입
+	}
+}
+```
 
 SQL 작성 클래스는 Groovy 나 Kotlin 과 같이 MultiLine String 을 지원하는 언어의 도움을 받을 수 있다.
 > [Java 13 JEP 355: Text Blocks(Preview)](https://openjdk.java.net/jeps/355), [Java 14 JEP 368: Text Blocks(Second Preview)](https://openjdk.java.net/jeps/368) 를 활용할 수도 있다.
@@ -380,3 +392,35 @@ public List<Order> findByPurchaserNo(String purchaserNo, OrderCriteria criteria)
 - entityParameterSource: Spring Data JDBC 의 매핑 정보를 사용해서 파라미터 binding 할 수 있다. (@Column)
 - compositeSqlParameterSource: 복합 SqlParameterSource 를 조합한 파라미터로 전달해서 binding 할 수 있다.
 
+## SingleValueSelectTrait
+`count` 결과와 같이 단일 컬럼 결과를 매핑하는 `JdbcOperations` 호출할 때 `SingleValueSelectTrait` 을 사용할 수 있습니다.
+
+```java
+public class OrderRepositoryImpl extends JdbcRepositorySupport<Order> 
+    implements OrderRepositoryCustom, SingleValueSelectTrait {
+	private final OrderSql sqls;
+
+	public OrderRepositoryImpl(EntityJdbcProvider entityJdbcProvider) {
+		super(Order.class, entityJdbcProvider);
+		this.sql = super.sqls(OrderSql::new);
+	}
+
+	@Override
+	public Long countByPurchaserNo(String purchaserNo) {
+		String sql = this.sql.countByPurchaserNo();
+		return selectSingleValue(sql, mapParameterSource()
+			.addValue("purchaserNo", purchaserNo),
+                       Long.class);
+	}
+}
+```
+```groovy
+class OrderSql extends SqlGeneratorSupport {
+    String countByPurchaserNo() {
+        """
+        SELECT count(id)
+        FROM n_order
+        WHERE purchaser_no = :purchaserNo
+        """
+    }
+```
