@@ -36,7 +36,7 @@ dependencies {
 <dependency>
 	<groupId>org.springframework.boot</groupId>
 	<artifactId>com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql</artifactId>
-	<version>2.0.0.RC-PRE1</version>
+	<version>2.0.0.RC1</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
@@ -507,3 +507,106 @@ Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapp
 * Unwrapper
     - `AggregateReference` 와 같이 Wrapping 된 값을 Unwrapping 할 수 있는 Unwrapper 를 등록할 수 있다.
     - Unwrapper 가 적용되면, Unwrapping 한 결과를 Converter 로 한번 더 변환 동작할 수 있다.
+
+# Spring Boot Starter Data JDBC Plus Repository
+- Spring Data JDBC 의 CrudRepository 는 save 메소드를 제공 합니다. (merge)
+- `@Id` 생성 전략에 따라 insert 를 직접 호출할 필요가 있습니다.
+- insert / update 를 직접 호출할 때 `JdbcRepository` 를 상속해서 기능을 제공할 수 있습니다.
+- Spring Data JDBC 에서는 insert / update 메소드를 직접 제공할 계획이 없습니다. [DATAJDBC-282](https://jira.spring.io/browse/DATAJDBC-282)
+
+* Gradle
+```gradle
+buildscript {
+    repositories {
+        mavenCentral()
+        mavenLocal()
+        maven {
+            url "https://repo.spring.io/milestone/"
+        }
+    }
+    dependencies {
+        classpath("org.springframework.boot:spring-boot-gradle-plugin:2.2.6.RELEASE")
+    }
+}
+
+dependencies {
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:2.0.0.RC1")
+    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RC1")
+    implementation("org.springframework.data:spring-data-relational:2.0.0.RC1")
+    implementation("org.springframework.data:spring-data-commons:2.3.0.RC1")
+}
+```
+
+* Maven
+```xml
+<repositories>
+    <repository>
+        <id>repository.spring.milestone</id>
+        <name>Spring Milestone Repository</name>
+        <url>http://repo.spring.io/milestone</url>
+    </repository>
+</repositories>
+
+<dependency>
+	<groupId>org.springframework.boot</groupId>
+	<artifactId>com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository</artifactId>
+	<version>2.0.0.RC1</version>
+</dependency>
+<dependency>
+	<groupId>org.springframework.data</groupId>
+	<artifactId>spring-data-jdbc</artifactId>
+	<version>2.0.0.RC1</version>
+</dependency>
+<dependency>
+	<groupId>org.springframework.data</groupId>
+	<artifactId>spring-data-relational</artifactId>
+	<version>2.0.0.RC1</version>
+</dependency>
+<dependency>
+	<groupId>org.springframework.data</groupId>
+	<artifactId>spring-data-commons</artifactId>
+	<version>2.3.0.RC1</version>
+</dependency>
+```
+
+* Java Codes
+```java
+@Table("n_order")
+@Data
+public class Order {
+    @Id
+    @Column("order_no")
+    private Long orderNo;
+
+    @Column("price")
+    private long price;
+
+    @Column("purchaser_no")
+    private String purchaserNo;
+}
+
+public interface OrderRepository extends JdbcRepository<Order, Long> {
+}
+
+@Service
+public class OrderService {
+    private final OrderRepository repository;
+
+    public OrderService(OrderRepository repository) {
+        this.repository = repository;
+    }
+
+    public Order save(Order order) {
+        return this.repository.save(order);
+    }
+
+    // JdbcRepository 추가된 insert / update 메소드를 직접 사용
+    public Order insert(Order order) {
+        return this.repository.insert(order);
+    }
+  
+    public Order update(Order order) {
+        return this.repository.update(order);
+    }
+}
+```
