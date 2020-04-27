@@ -153,14 +153,14 @@ Repository 와 Dao 를 개념적으로 분리해서 사용하도록 각각 제�
 JdbcRepositorySupport 와 JdbcDaoSupport 가 제공하는 기능은 유사하지만, 구현 관점에서 차이가 있습니다.
 
 (1) 조회 실행 메소드 명
-- JdbcRepositorySupport 는 `find` 로 실행합니다.
-- JdbcDaoSupport 는 `select` 로 실행합니다.
-- 기능적인 차이는 없습니다.
+JdbcRepositorySupport 는 `find` 로 실행합니다.
+JdbcDaoSupport 는 `select` 로 실행합니다.
+기능적인 차이는 없습니다.
 
 (2) 반환 타입
-- JdbcRepositorySupport 는 Repository 에 대응되는 AggregateRoot(Entity) 타입을 기본 타입으로 사용합니다.
-    > 생성자에서 AggregateRoot 타입을 설정합니다.
-- JdbcDaoSupport 는 다양한 QueryModel 을 반환할 수 있으므로, 기본 타입을 지정하지 않고 사용할 때 타입을 결정합니다.
+JdbcRepositorySupport 는 Repository 에 대응되는 AggregateRoot(Entity) 타입을 기본 타입으로 사용합니다.
+    - 생성자에서 AggregateRoot 타입을 설정합니다.
+JdbcDaoSupport 는 다양한 QueryModel 을 반환할 수 있으므로, 기본 타입을 지정하지 않고 사용할 때 타입을 결정합니다.
 
 ```java
 # JdbcRepositorySupport
@@ -181,14 +181,14 @@ public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
 * JdbcRepositorySupport 를 사용하더라도, 다른 반환 타입을 전달할 수 있습니다.
 
 (3) 조회 결과 매핑
-- JdbcRepositorySupport 는 `AggregateResultSetExtractor` 를 사용해서 조회 결과를 매핑합니다.
-    > `AggregateResultSetExtractor` 는 `1 : N` 조회 결과를 반환 타입(Aggregate) 결과에 매핑합니다.
-- JdbcDaoSupport 는 `EntityRowMapper` 를 사용해서 조회 결과를 매핑합니다.
-    > `EntityRowMapper` 는 Row 단위 결과를 매핑합니다.
+JdbcRepositorySupport 는 `AggregateResultSetExtractor` 를 사용해서 조회 결과를 매핑합니다.
+    - `AggregateResultSetExtractor` 는 `1 : N` 조회 결과를 반환 타입(Aggregate) 결과에 매핑합니다.
+JdbcDaoSupport 는 `EntityRowMapper` 를 사용해서 조회 결과를 매핑합니다.
+    - `EntityRowMapper` 는 Row 단위 결과를 매핑합니다.
 
 2가지 매핑 방식에 따라 작성해야 되는 SQL 에도 차이가 발생합니다.
 
-- JdbcRepositorySupport, JdbcDaoSupport 를 사용하더라도 다른 방식의 결과 매핑을 사용할 수 있습니다.
+JdbcRepositorySupport, JdbcDaoSupport 를 사용하더라도 다른 방식의 결과 매핑을 사용할 수 있습니다.
 ```java
 # JdbcRepositorySupport
 public List<Order> findByPurchaserNo(String purchaserNo) {
