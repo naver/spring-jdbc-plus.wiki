@@ -83,7 +83,7 @@ public class OrderRepositoryImpl extends JdbcRepositorySupport<Order> implements
 
 	public OrderRepositoryImpl(EntityJdbcProvider entityJdbcProvider) {
 		super(Order.class, entityJdbcProvider);
-		this.sql = sqls(OrderSql::new);
+		this.sql = super.sqls(OrderSql::new);
 	}
 
 	@Override
@@ -114,6 +114,95 @@ class OrderSql extends SqlGeneratorSupport {
 
 ## JdbcRepositorySupport, JdbcDaoSupport
 - [Customizing Individual Repositories](https://docs.spring.io/spring-data/jdbc/docs/1.1.6.RELEASE/reference/html/#repositories.single-repository-behavior) 로 SQL 실행 코드를 직접 작성할 때 필요한 코드 및 지원 메소드를 제공한다.
+```java
+# JdbcRepositorySupport
+public class OrderRepositoryImpl extends JdbcRepositorySupport<Order> implements OrderRepositoryCustom {
+	private final OrderSql sqls;
+
+	public OrderRepositoryImpl(EntityJdbcProvider entityJdbcProvider) {
+		super(Order.class, entityJdbcProvider);
+		this.sql = super.sqls(OrderSql::new);
+	}
+
+	@Override
+	public List<Order> findByPurchaserNo(String purchaserNo) {
+		String sql = this.sql.selectByPurchaserNo();
+		return find(sql, mapParameterSource()
+			.addValue("purchaserNo", purchaserNo));
+	}
+}
+
+# JdbcDaoSupport
+public class OrderDaoImpl extends JdbcDaoSupport implements OrderRepositoryCustom {
+	private final OrderSql sqls;
+
+	public OrderDaoImpl(EntityJdbcProvider entityJdbcProvider) {
+		this.sql = super.sqls(OrderSql::new);
+	}
+
+	@Override
+	public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
+		String sql = this.sql.selectByPurchaserNo();
+		return select(sql, mapParameterSource()
+			.addValue("purchaserNo", purchaserNo),
+                        OrderDto.class);
+	}
+}
+```
+Repository 와 Dao 를 개념적으로 분리해서 사용하도록 각각 제공합니다.
+JdbcRepositorySupport 와 JdbcDaoSupport 가 제공하는 기능은 유사하지만, 구현 관점에서 차이가 있습니다.
+
+1. 조회 실행 메소드 명
+- JdbcRepositorySupport 는 `find` 로 실행합니다.
+- JdbcDaoSupport 는 `select` 로 실행합니다.
+- 기능적인 차이는 없습니다.
+
+2. 반환 타입
+- JdbcRepositorySupport 는 Repository 에 대응되는 AggregateRoot(Entity) 타입을 기본 타입으로 사용합니다.
+    > 생성자에서 AggregateRoot 타입을 설정합니다.
+- JdbcDaoSupport 는 다양한 QueryModel 을 반환할 수 있으므로, 기본 타입을 지정하지 않고 사용할 때 타입을 결정합니다.
 
 ```java
+# JdbcRepositorySupport
+public List<Order> findByPurchaserNo(String purchaserNo) {
+    String sql = this.sql.selectByPurchaserNo();
+    return find(sql, mapParameterSource()
+        .addValue("purchaserNo", purchaserNo));  // 생성자에서 설정한 Order 타입을 기본으로 사용한다.
+}
+
+# JdbcDaoSupport
+public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
+    String sql = this.sql.selectByPurchaserNo();
+    return select(sql, mapParameterSource()
+        .addValue("purchaserNo", purchaserNo),
+        OrderDto.class);  // Query 실행시 반환 타입을 전달한다.
+}
+```
+* JdbcRepositorySupport 를 사용하더라도, 다른 반환 타입을 전달할 수 있습니다.
+
+3. 조회 결과 매핑
+- JdbcRepositorySupport 는 `AggregateResultSetExtractor` 를 사용해서 조회 결과를 매핑합니다.
+    > `AggregateResultSetExtractor` 는 `1 : N` 조회 결과를 반환 타입(Aggregate) 결과에 매핑합니다.
+- JdbcDaoSupport 는 `EntityRowMapper` 를 사용해서 조회 결과를 매핑합니다.
+    > `EntityRowMapper` 는 Row 단위 결과를 매핑합니다.
+
+2가지 매핑 방식에 따라 작성해야 되는 SQL 에도 차이가 발생합니다.
+
+- JdbcRepositorySupport, JdbcDaoSupport 를 사용하더라도 다른 방식의 결과 매핑을 사용할 수 있습니다.
+```java
+# JdbcRepositorySupport
+public List<Order> findByPurchaserNo(String purchaserNo) {
+    String sql = this.sql.selectByPurchaserNo();
+    return find(sql, mapParameterSource()
+        .addValue("purchaserNo", purchaserNo),
+        this.getRowMapper());  // 조회 결과를 EntityRowMapper 로 매핑합니다.
+}
+
+# JdbcDaoSupport
+public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
+    String sql = this.sql.selectByPurchaserNo();
+    return select(sql, mapParameterSource()
+        .addValue("purchaserNo", purchaserNo),
+        this.getAggregateResultSetExtractor(OrderDto.class));  // 조회 결과를 AggregateResultSetExtractor 로 매핑합니다.
+}
 ```
