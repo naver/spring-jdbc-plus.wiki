@@ -1,5 +1,8 @@
 # Spring Boot Starter Data JDBC Plus SQL
 
+`Spring Data JDBC` 를 사용하면서, 직접 SQL 을 작성할 때 도움이 되는 기능들을 제공합니다.
+기본 동작 및 방향성은 `Spring Data JDBC` 를 따릅니다.
+
 * Gradle
 ```gradle
 buildscript {
@@ -615,3 +618,5 @@ public class OrderService {
     }
 }
 ```
+
+## Reactive Type Support
