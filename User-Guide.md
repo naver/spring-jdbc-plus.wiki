@@ -428,6 +428,7 @@ class OrderSql extends SqlGeneratorSupport {
 ## SqlParameterSourceFactory
 SqlParameterSource (`beanParameterSource`, `mapParameterSource`, `entityParameterSource`) 를 생성한다.
 `DefaultSqlParameterSourceFactory` (Default) 와 `EntityConvertibleSqlParameterSourceFactory` 가 제공된다.
+SqlParameterSourceFactory 에 등록된 Converter 등의 설정은 Spring Data JDBC CrudRepository 와 별도로 설정됩니다.
 
 ### DefaultSqlParameterSourceFactory
 - 기본 JDBC Parameter 컨버팅 전략 사용 (Default 설정)
@@ -493,6 +494,8 @@ FROM n_order
 WEHERE id IN ("1", "2", "3", "4", "5", "6", "6", "6")
 ```
 
+**Spring Data JDBC CrudRepository 에는 적용되지 않습니다.**
+
 ### JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)
 Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapper 를 등록할 수 있다.
 
@@ -507,6 +510,8 @@ Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapp
 * Unwrapper
     - `AggregateReference` 와 같이 Wrapping 된 값을 Unwrapping 할 수 있는 Unwrapper 를 등록할 수 있다.
     - Unwrapper 가 적용되면, Unwrapping 한 결과를 Converter 로 한번 더 변환 동작할 수 있다.
+
+**Spring Data JDBC CrudRepository 에는 적용되지 않습니다.**
 
 # Spring Boot Starter Data JDBC Plus Repository
 - Spring Data JDBC 의 CrudRepository 는 save 메소드를 제공 합니다. (merge)
