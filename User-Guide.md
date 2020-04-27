@@ -294,34 +294,55 @@ ORDER BY board_index
 2. Board 2 / Audit 2 / Post 4, Post 5
 ```
 
+- `AggregateResultSetExtractor` 를 사용하기 위해서 Grouping Entity 는 `@Id` 컬럼 필드는 필수입니다.
+
 ## SqlGeneratorSupport (SqlAware)
 
 SQL 작성을 지원하는 `SqlProvider` 를 제공합니다.
+`SqlProvider` 는 `columns`, `tables`, `aggregateColumns`, `aggregateTables` 메소드를 제공한다.
 
 SQL 작성 클래스는 Groovy 나 Kotlin 과 같이 MultiLine String 을 지원하는 언어의 도움을 받을 수 있다.
 > [Java 13 JEP 355: Text Blocks(Preview)](https://openjdk.java.net/jeps/355), [Java 14 JEP 368: Text Blocks(Second Preview)](https://openjdk.java.net/jeps/368) 를 활용할 수도 있다.
 
 ```groovy
 # Groovy
-class OrderSql extends SqlGeneratorSupport {
+class BoardSql extends SqlGeneratorSupport {
 
-    String selectByPurchaserNo() {
+    /**
+    *    SELECT n_board.id AS id, n_board.name AS name, audit.id AS audit_id, audit.name AS audit_name
+    *    FROM n_board
+    *    LEFT OUTER JOIN n_audit AS audit
+    *    WHERE name = :name
+    */
+    String selectByName() {
         """
-        SELECT ${sql.columns(Order)} 
-        FROM ${sql.tables(Order)}
-        WHERE purchaser_no = :purchaserNo
+        SELECT ${sql.columns(Board)} 
+        FROM ${sql.tables(Board)}
+        WHERE name = :name
         """
     }
 
-    String selectByPurchaserNo() {
+    /**
+    *    SELECT n_board.id AS id, n_board.name AS name, audit.id AS audit_id, audit.name AS audit_name, post.id AS post_id, post.title AS post_title, post.content AS post_content
+    *    FROM n_board
+    *    LEFT OUTER JOIN n_audit AS audit
+    *    LEFT OUTER JOIN n_post AS post
+    *    WHERE name = :name
+    */
+    String selectAggregateByName() {
         """
-        SELECT ${sql.aggregateColumns(Order)} 
-        FROM ${sql.aggregateTables(Order)}
-        WHERE purchaser_no = :purchaserNo
+        SELECT ${sql.aggregateColumns(Board)} 
+        FROM ${sql.aggregateTables(Board)}
+        WHERE name = :name
         """
     }
 }
 ```
+
+- `${sql.columns(Board)}`: `1:1` 연관관계에 해당하는 SELECT Column 구문을 출력한다. (EntityRowMapper 에 대응)
+- `${sql.tables(Board)}`: `1:1` 연관관계에 해당하는 FROM JOIN 구문을 출력한다. (EntityRowMapper 에 대응)
+- `${sql.aggregateColumns(Board)}`: `1:N` 연관관계를 포함한 SELECT Column 구문을 출력한다. (AggregateResultSetExtractor 에 대응)
+- `${sql.aggregateTables(Board)}`: `1:N` 연관관계를 포함한 FROM JOIN 구문을 출력한다. (AggregateResultSetExtractor 에 대응)
 
 ## SqlParameterSource
 - `JdbcOperations` 에서 SQL 파라미터를 바인딩하깅 위해 SqlParameterSource 를 제공해야 합니다.
