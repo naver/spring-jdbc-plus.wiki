@@ -245,11 +245,9 @@ public class Post {
    private String content;
 }
 ```
-1:1 관계(n_board -> b_audit)는 JOIN 하더라도, 기준 테이블 "n_board" 의 ROW 결과가 중복되지 않습니다.
-
-1:N 관계(n_board -> n_post)는 JOIN 했을 때, n_post 의 연결 갯수만큼 기준 테이블 "n_board" 의 ROW 결과가 중복됩니다.
-
-(연관관계 데이터가 없을 수도 있다면, `LEFT OUTER JOIN` 으로 작성해야 합니다.)
+- 1:1 관계(n_board -> b_audit)는 JOIN 하더라도, 기준 테이블 "n_board" 의 ROW 결과가 중복되지 않습니다.
+- 1:N 관계(n_board -> n_post)는 JOIN 했을 때, n_post 의 연결 갯수만큼 기준 테이블 "n_board" 의 ROW 결과가 중복됩니다.
+    > (연관관계 데이터가 없을 수도 있다면, `LEFT OUTER JOIN` 으로 작성해야 합니다.)
 
 - EntityRowMapper
 Spring Data JDBC 의 CrudRepository 에서 사용하는 RowMapper 입니다.
