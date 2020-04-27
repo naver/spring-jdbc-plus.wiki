@@ -208,6 +208,83 @@ public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
 }
 ```
 
+## EntityRowMapper, AggregateResultSetExtractor
+AggregateResultSetExtractor 와 EntityRowMapper 는 조회 결과 매핑 방식에 차이가 있으며, 연관관계가 존재할 경우 SQL 의 JOIN 구문도 이에 맞춰서 작성해야 합니다.
+
+* 1:1, 1:N 연관관계 엔티티
+```java
+@Table("n_board")
+public class Board {
+    @Id
+    private Long id;
+    
+    private String name;
+
+    @Column("board_id")
+    private Audit audit;    // 1:1 관계 (FK Column `n_audit.board_id`)
+
+    @MappedCollection(idColumn = "board_id", keyColumn = "board_index")
+    private List<Post> posts = new ArrayList<>();    // 1:N 관계 (FK Column `n_post.board_id`, Order By Column `n_post.board_index`)
+}
+
+@Table("n_audit")
+public class Audit {
+    @Id
+    private Long id;
+
+    private String name;
+}
+
+@Table("n_post")
+public class Post {
+   @Id
+   private Long id;
+
+   private String title;
+
+   private String content;
+}
+```
+1:1 관계(n_board -> b_audit)는 JOIN 하더라도, 기준 테이블 "n_board" 의 ROW 결과가 중복되지 않습니다.
+1:N 관계(n_board -> n_post)는 JOIN 했을 때, n_post 의 연결 갯수만큼 기준 테이블 "n_board" 의 ROW 결과가 중복됩니다.
+(연관관계 데이터가 없을 수도 있다면, `LEFT OUTER JOIN` 으로 작성해야 합니다.)
+
+- EntityRowMapper
+Spring Data JDBC 의 CrudRepository 에서 사용하는 RowMapper 입니다.
+`SELECT` 조회 결과 ROW 단위로 결과 객체를 매핑합니다.
+
+
+
+
+## SqlGeneratorSupport (SqlAware)
+
+SQL 작성을 지원하는 `SqlProvider` 를 제공합니다.
+
+SQL 작성 클래스는 Groovy 나 Kotlin 과 같이 MultiLine String 을 지원하는 언어의 도움을 받을 수 있다.
+> [Java 13 JEP 355: Text Blocks(Preview)](https://openjdk.java.net/jeps/355), [Java 14 JEP 368: Text Blocks(Second Preview)](https://openjdk.java.net/jeps/368) 를 활용할 수도 있다.
+
+```groovy
+# Groovy
+class OrderSql extends SqlGeneratorSupport {
+
+    String selectByPurchaserNo() {
+        """
+        SELECT ${sql.columns(Order)} 
+        FROM ${sql.tables(Order)}
+        WHERE purchaser_no = :purchaserNo
+        """
+    }
+
+    String selectByPurchaserNo() {
+        """
+        SELECT ${sql.aggregateColumns(Order)} 
+        FROM ${sql.aggregateTables(Order)}
+        WHERE purchaser_no = :purchaserNo
+        """
+    }
+}
+```
+
 ## SqlParameterSource
 - `JdbcOperations` 에서 SQL 파라미터를 바인딩하깅 위해 SqlParameterSource 를 제공해야 합니다.
 - SqlParameterSource 는 `beanParameterSource`, `mapParameterSource`, `entityParameterSource`, `compositeSqlParameterSource` 를 제공합니다.
