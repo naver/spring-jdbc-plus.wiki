@@ -288,9 +288,11 @@ ORDER BY board_index
 | Board 2 | Audit 2 | Post 4 |
 | Board 2 | Audit 2 | Post 5 |
 
-* 매핑 결과 
-- Board 1 / Audit 1 / Post 1, Post 2
-- Board 2 / Audit 2 / Post 4, Post 5
+``` 
+# 매핑 결과 
+1. Board 1 / Audit 1 / Post 1, Post 2
+2. Board 2 / Audit 2 / Post 4, Post 5
+```
 
 ## SqlGeneratorSupport (SqlAware)
 
