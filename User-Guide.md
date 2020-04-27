@@ -460,17 +460,50 @@ public class JdbcConfig extends JdbcPlusSqlConfiguration {
 }
 ```
 
-### DefaultJdbcParameterSourceConverter
+### ConvertibleParameterSourceFactory
+`JdbcParameterSourceConverter`, `FallbackParameterSource`, `PaddingIterable` 설정을 적용한 SqlParameterSource 를 생성한다.
+
+* JdbcParameterSourceConverter: ParameterSource Converting 에 적용할 Converter 를 등록한다.
+* FallbackParameterSource: SQL Binding 에 필요한 Parameter 가 ParameterSource 에 존재하지 않을 때 처리할 전략을 주입한다.
+* PaddingIterable: Iterable(List, Set, Collection) 파라미터 바인딩시 SQL Parsing 비용을 줄이기 위해 바인딩 파라미터 갯수를 균일하게 조정한다. 특히 `WHERE IN` 조건에 주로 사용된다.
+    - `parameterSourceFactory.setPaddingIterableParam(true);` 로 padding 설정을 활성화 할 수 있다.
+    - `this.setPaddingIterableBoundaries(...);` 로 padding scope 패턴을 지정할 수 있다.
+    > default boundaries: `new int[]{0, 1, 2, 3, 4, 8, 16, 32, 50, 100, 200, 300, 500, 1000, 1500, 2000}`
+
+```sql
+SELECT *
+FROM n_order
+WHERE id in (:ids)
+```
+
+```
+mapParameterSource()
+    .add("ids", Arrays.asList("1", "2", "3", "4", "5", "6"));
+
+-->
+
+SELECT *
+FROM n_order
+WEHERE id IN (?, ?, ?, ?, ?, ?, ?, ?)
+
+-->
+
+SELECT *
+FROM n_order
+WEHERE id IN ("1", "2", "3", "4", "5", "6", "6", "6")
+```
+
+### JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)
 Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapper 를 등록할 수 있다.
 
 * Default Converter
-- InstantParameterTypeConverter: `Instant` 타입을 `Date` 로 변환한다.
-- LocalDateTimeParameterTypeConverter: `LocalDateTime` 타입을 `Date` 로 변환한다.
-- LocalDateParameterTypeConverter: `LocalDate` 타입을 `Date` 로 변환한다.
-- ZonedDateTimeParameterTypeConverter: `ZonedDateTime` 타입을 `Date` 로 변환한다.
-- UuidToByteTypeConverter: `UUID` 타입을 `byte[16]` 로 변환한다. (Binary(16))
-- EnumToNameConverter: `ENUM` 타입을 `name` 으로 변환한다.
+    - InstantParameterTypeConverter: `Instant` 타입을 `Date` 로 변환한다.
+    - LocalDateTimeParameterTypeConverter: `LocalDateTime` 타입을 `Date` 로 변환한다.
+    - LocalDateParameterTypeConverter: `LocalDate` 타입을 `Date` 로 변환한다.
+    - ZonedDateTimeParameterTypeConverter: `ZonedDateTime` 타입을 `Date` 로 변환한다.
+    - UuidToByteTypeConverter: `UUID` 타입을 `byte[16]` 로 변환한다. (Binary(16))
+    - EnumToNameConverter: `ENUM` 타입을 `name` 으로 변환한다.
 
 * Unwrapper
-- `AggregateReference` 와 같이 Wrapping 된 값을 Unwrapping 할 수 있는 Unwrapper 를 등록할 수 있다.
-- Unwrapper 가 적용되면, Unwrapping 한 결과를 Converter 로 한번 더 변환 동작할 수 있다.
+    - `AggregateReference` 와 같이 Wrapping 된 값을 Unwrapping 할 수 있는 Unwrapper 를 등록할 수 있다.
+    - Unwrapper 가 적용되면, Unwrapping 한 결과를 Converter 로 한번 더 변환 동작할 수 있다.
