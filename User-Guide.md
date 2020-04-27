@@ -424,3 +424,53 @@ class OrderSql extends SqlGeneratorSupport {
         """
     }
 ```
+
+## SqlParameterSourceFactory
+SqlParameterSource (`beanParameterSource`, `mapParameterSource`, `entityParameterSource`) 를 생성한다.
+`DefaultSqlParameterSourceFactory` (Default) 와 `EntityConvertibleSqlParameterSourceFactory` 가 제공된다.
+
+### DefaultSqlParameterSourceFactory
+- 기본 JDBC Parameter 컨버팅 전략 사용 (Default 설정)
+- 생성한 ParameterSource 는 JdbcDriver 의 Type Converting 전략에 의존한다.
+
+### EntityConvertibleSqlParameterSourceFactory
+- 몇가지 타입에 대한 ParameterSource Type Converter 등록 지원
+
+```java
+@Configuration
+public class JdbcConfig extends JdbcPlusSqlConfiguration {
+    @Bean
+    @Override
+    public SqlParameterSourceFactory sqlParameterSourceFactory(
+        JdbcMappingContext jdbcMappingContext, JdbcConverter jdbcConverter, Dialect dialect) {
+
+	return new EntityConvertibleSqlParameterSourceFactory(
+		this.parameterSourceConverter(),
+                jdbcMappingContext,
+                jdbcConverter,
+                dialect.getIdentifierProcessing());
+    }
+
+    private ConvertibleParameterSourceFactory parameterSourceConverter() {
+        JdbcParameterSourceConverter converter = new DefaultJdbcParameterSourceConverter();
+        ConvertibleParameterSourceFactory parameterSourceFactory = new ConvertibleParameterSourceFactory(converter, null);
+        parameterSourceFactory.setPaddingIterableParam(true);
+        return converter;
+    }
+}
+```
+
+### DefaultJdbcParameterSourceConverter
+Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapper 를 등록할 수 있다.
+
+* Default Converter
+- InstantParameterTypeConverter: `Instant` 타입을 `Date` 로 변환한다.
+- LocalDateTimeParameterTypeConverter: `LocalDateTime` 타입을 `Date` 로 변환한다.
+- LocalDateParameterTypeConverter: `LocalDate` 타입을 `Date` 로 변환한다.
+- ZonedDateTimeParameterTypeConverter: `ZonedDateTime` 타입을 `Date` 로 변환한다.
+- UuidToByteTypeConverter: `UUID` 타입을 `byte[16]` 로 변환한다. (Binary(16))
+- EnumToNameConverter: `ENUM` 타입을 `name` 으로 변환한다.
+
+* Unwrapper
+- `AggregateReference` 와 같이 Wrapping 된 값을 Unwrapping 할 수 있는 Unwrapper 를 등록할 수 있다.
+- Unwrapper 가 적용되면, Unwrapping 한 결과를 Converter 로 한번 더 변환 동작할 수 있다.
