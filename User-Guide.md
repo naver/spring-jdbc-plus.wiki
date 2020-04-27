@@ -251,11 +251,12 @@ public class Post {
 
 ### EntityRowMapper
 Spring Data JDBC 의 CrudRepository 에서 사용하는 RowMapper 입니다.
-`SELECT` 조회 결과 ROW 단위로 결과 객체를 매핑합니다.
+
 - EntityRowMapper 는 SQL 조회 결과를 ROW 단위로 1:1 연관관계까지 매핑합니다.
-- 1:N 연관관계는 추가 SQL 을 실행(EAGER)해서 결과를 매핑합니다.
+- 1:N 연관관계는 추가 SQL 을 실행(EAGER Fetch)해서 결과를 매핑합니다.
 - SQL 을 직접 작성할 때, 1:1 연관관계까지 `SELECT` 구문과 `FROM` 구문(JOIN 포함)을 작성해줘야 합니다.
 
+- 실행 SQL 작성
 ```sql
 SELECT n_board.id AS id, n_board.name AS name, audit.id AS audit_id, audit.name AS audit_name
 FROM n_board
@@ -267,9 +268,29 @@ WHERE id = :id
 ```sql
 SELECT n_post.id AS id, n_post.title AS title, n_post.content AS content
 FROM n_post
-WHERE n_post.board_id = :boardId
+WHERE n_post.board_id = :board_id
+ORDER BY board_index
 ```
 
+- Spring Data JDBC CrudRepository 동작과 동일하며, `N+1` 쿼리가 실행될 수 있습니다.
+
+### AggregateResultSetExtractor
+`SELECT` 조회 결과 중 1:N 관계 결과까지 Grouping 해서 결과 객체에 매핑합니다.
+
+- `@EntityGraph` 와 비슷하게 EAGER Fetch 없이 한번에 조회한 결과를 매핑합니다.
+- `1:N` LEFT OUTER JOIN 결과를 `1:N` 결과 객체에 Grouping 해서 매핑합니다.
+
+| Board | Audit | Post |
+|---|---|---|
+| Board 1 | Audit 1 | Post 1 |
+| Board 1 | Audit 1 | Post 2 |
+| Board 1 | Audit 1 | Post 3 |
+| Board 2 | Audit 2 | Post 4 |
+| Board 2 | Audit 2 | Post 5 |
+
+* 매핑 결과 
+- Board 1 / Audit 1 / Post 1, Post 2
+- Board 2 / Audit 2 / Post 4, Post 5
 
 ## SqlGeneratorSupport (SqlAware)
 
