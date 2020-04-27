@@ -114,6 +114,7 @@ class OrderSql extends SqlGeneratorSupport {
 
 ## JdbcRepositorySupport, JdbcDaoSupport
 - [Customizing Individual Repositories](https://docs.spring.io/spring-data/jdbc/docs/1.1.6.RELEASE/reference/html/#repositories.single-repository-behavior) 로 SQL 실행 코드를 직접 작성할 때 필요한 코드 및 지원 메소드를 제공한다.
+- 내부적으로 `JdbcOperations(NamedParameterJdbcTemplate)` 을 사용합니다.
 ```java
 # JdbcRepositorySupport
 public class OrderRepositoryImpl extends JdbcRepositorySupport<Order> implements OrderRepositoryCustom {
@@ -206,3 +207,40 @@ public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
         this.getAggregateResultSetExtractor(OrderDto.class));  // 조회 결과를 AggregateResultSetExtractor 로 매핑합니다.
 }
 ```
+
+## SqlParameterSource
+- `JdbcOperations` 에서 SQL 파라미터를 바인딩하깅 위해 SqlParameterSource 를 제공해야 합니다.
+- SqlParameterSource 는 `beanParameterSource`, `mapParameterSource`, `entityParameterSource`, `compositeSqlParameterSource` 를 제공합니다.
+
+```java
+# JdbcRepositorySupport
+public List<Order> find(OrderCriteria criteria) {
+    String sql = this.sql.select();
+    return find(sql, beanParameterSource(criteria));  // beanParameterSource
+}
+
+public List<Order> findByPurchaserNo(String purchaserNo) {
+    String sql = this.sql.selectByPurchaserNo();
+    return find(sql, mapParameterSource()
+        .addValue("purchaserNo", purchaserNo));  // mapParameterSource
+}
+
+public List<Order> findByExample(Order order) {
+    String sql = this.sql.select();
+    return find(sql, entityParameterSource(order));  // entityParameterSource
+}
+
+public List<Order> findByPurchaserNo(String purchaserNo, OrderCriteria criteria) {
+    String sql = this.sql.selectExample;
+    return find(sql, compositeSqlParameterSource(
+        mapParameterSource().addValue("purchaserNo", purchaserNo),
+        beanParameterSource(criteria)
+    );  // compositeSqlParameterSource
+}
+```
+
+(1) beanParameterSource: parameter 객체의 getter 를 사용해서 binding 할 수 있다.
+(2) mapParameterSource: map 에 key/value 를 파라미터로 전달해서 binding 할 수 있다.
+(3) entityParameterSource: Spring Data JDBC 의 매핑 정보를 사용해서 파라미터 binding 할 수 있다. (@Column)
+(4) compositeSqlParameterSource: 복합 SqlParameterSource 를 조합한 파라미터로 전달해서 binding 할 수 있다.
+
