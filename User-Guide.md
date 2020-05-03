@@ -4,9 +4,9 @@
 
 - [1. Spring Boot Starter Data JDBC Plus SQL](#1-spring-boot-starter-data-jdbc-plus-sql)
     - [1.1. Gradle / Maven Dependency](#11-gradle--maven-dependency)
-    1.2. [JdbcRepositorySupport, JdbcDaoSupport](#jdbcrepositorysupport--jdbcdaosupport)
-    1.3. [JdbcReactiveDaoSupport](#jdbcreactivedaosupport)
-    1.4. [EntityRowMapper, AggregateResultSetExtractor](#entityrowmapper--aggregateresultsetextractor)
+    - [1.2. JdbcRepositorySupport, JdbcDaoSupport](#12-jdbcrepositorysupport-jdbcdaosupport)
+    - [1.3. JdbcReactiveDaoSupport](#13-jdbcreactivedaosupport)
+    - [1.4. EntityRowMapper, AggregateResultSetExtractor](#14-entityrowmapper-aggregateresultsetextractor)
         1.4.1. [EntityRowMapper](#entityrowmapper)
         1.4.2. [AggregateResultSetExtractor](#aggregateresultsetextractor)
     1.5. [SqlGeneratorSupport (SqlAware)](#sqlgeneratorsupport--sqlaware-)
