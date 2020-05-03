@@ -3,27 +3,27 @@
 [Spring Data JDBC Reference Documentation](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC1/reference/html/#reference)
 
 1. [Spring Boot Starter Data JDBC Plus SQL](#spring-boot-starter-data-jdbc-plus-sql)
-    1. [Gradle / Maven Dependency](#gradle---maven-dependency)
-    2. [JdbcRepositorySupport, JdbcDaoSupport](#jdbcrepositorysupport--jdbcdaosupport)
-    3. [JdbcReactiveDaoSupport](#jdbcreactivedaosupport)
-    4. [EntityRowMapper, AggregateResultSetExtractor](#entityrowmapper--aggregateresultsetextractor)
-        1. [EntityRowMapper](#entityrowmapper)
-        2. [AggregateResultSetExtractor](#aggregateresultsetextractor)
-    5. [SqlGeneratorSupport (SqlAware)](#sqlgeneratorsupport--sqlaware-)
-    6. [SqlParameterSource](#sqlparametersource)
-    7. [SingleValueSelectTrait](#singlevalueselecttrait)
-    8. [SqlParameterSourceFactory](#sqlparametersourcefactory)
-        1. [DefaultSqlParameterSourceFactory](#defaultsqlparametersourcefactory)
-        2. [EntityConvertibleSqlParameterSourceFactory](#entityconvertiblesqlparametersourcefactory)
-        3. [ConvertibleParameterSourceFactory](#convertibleparametersourcefactory)
-        4. [JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)](#jdbcparametersourceconverter--defaultjdbcparametersourceconverter-)
+    1.1. [Gradle / Maven Dependency](#gradle---maven-dependency)
+    1.2. [JdbcRepositorySupport, JdbcDaoSupport](#jdbcrepositorysupport--jdbcdaosupport)
+    1.3. [JdbcReactiveDaoSupport](#jdbcreactivedaosupport)
+    1.4. [EntityRowMapper, AggregateResultSetExtractor](#entityrowmapper--aggregateresultsetextractor)
+        1.4.1. [EntityRowMapper](#entityrowmapper)
+        1.4.2. [AggregateResultSetExtractor](#aggregateresultsetextractor)
+    1.5. [SqlGeneratorSupport (SqlAware)](#sqlgeneratorsupport--sqlaware-)
+    1.6. [SqlParameterSource](#sqlparametersource)
+    1.7. [SingleValueSelectTrait](#singlevalueselecttrait)
+    1.8. [SqlParameterSourceFactory](#sqlparametersourcefactory)
+        1.8.1. [DefaultSqlParameterSourceFactory](#defaultsqlparametersourcefactory)
+        1.8.2. [EntityConvertibleSqlParameterSourceFactory](#entityconvertiblesqlparametersourcefactory)
+        1.8.3. [ConvertibleParameterSourceFactory](#convertibleparametersourcefactory)
+        1.8.4. [JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)](#jdbcparametersourceconverter--defaultjdbcparametersourceconverter-)
 2. [Spring Boot Starter Data JDBC Plus Repository](#spring-boot-starter-data-jdbc-plus-repository)
-    1. [JdbcRepository](#jdbcrepository)
-    2. [Reactive Type Support](#reactive-type-support)
+    2.1. [JdbcRepository](#jdbcrepository)
+    2.2. [Reactive Type Support](#reactive-type-support)
 
 ---
 
-# Spring Boot Starter Data JDBC Plus SQL
+# 1. Spring Boot Starter Data JDBC Plus SQL
 
 `Spring Data JDBC` 를 사용하면서, 직접 SQL 을 작성할 때 도움이 되는 기능들을 제공합니다.
 
@@ -31,7 +31,7 @@
 
 `Spring Data JDBC RC1` 과 호환됩니다.
 
-## Gradle / Maven Dependency
+## 1.1. Gradle / Maven Dependency
 * Gradle
 ```gradle
 buildscript {
@@ -144,7 +144,7 @@ class OrderSql extends SqlGeneratorSupport {
 }
 ```
 
-## JdbcRepositorySupport, JdbcDaoSupport
+## 1.2. JdbcRepositorySupport, JdbcDaoSupport
 - [Customizing Individual Repositories](https://docs.spring.io/spring-data/jdbc/docs/1.1.6.RELEASE/reference/html/#repositories.single-repository-behavior) 로 SQL 실행 코드를 직접 작성할 때 필요한 코드 및 지원 메소드를 제공한다.
 - 내부적으로 `JdbcOperations(NamedParameterJdbcTemplate)` 을 사용합니다.
 ```java
@@ -242,12 +242,12 @@ public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
 (4) 조회 결과를 `AfterLoadEvent`, `AfterLoadCallback` 로 발행 [4.8. Entity Callbacks](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#entity-callbacks) 
 - `JdbcRepositorySupport` 는 조회 결과 Event 및 Callback 을 `ApplicationEventPublisher`, `EntityCallbacks` 에 발행합니다.
 
-## JdbcReactiveDaoSupport
+## 1.3. JdbcReactiveDaoSupport
 - `JdbcDaoSupport` 를 상속하고, Reactive(Flux) 조회 메소드를 제공한다.
 - JDBC Query 실행은 BLOCKING 이지만, Excel Download 와 같이 `Asynchronous Stream` 이 효과적일 때 사용할 수 있다.
 - `CustomRepository` 확장과 같이 사용하기 위해서는 `spring-data-jdbc-plus-repository` 의 `reactive-support` 옵션이 활성화 되야 한다.[Reactive Type Support](#reactive-type-support)
 
-## EntityRowMapper, AggregateResultSetExtractor
+## 1.4. EntityRowMapper, AggregateResultSetExtractor
 AggregateResultSetExtractor 와 EntityRowMapper 는 조회 결과 매핑 방식에 차이가 있으며, 연관관계가 존재할 경우 SQL 의 JOIN 구문도 이에 맞춰서 작성해야 합니다.
 
 * 1:1, 1:N 연관관계 엔티티
@@ -288,7 +288,7 @@ public class Post {
 - 1:N 관계(n_board -> n_post)는 JOIN 했을 때, n_post 의 연결 갯수만큼 기준 테이블 "n_board" 의 ROW 결과가 중복됩니다.
     > (연관관계 데이터가 없을 수도 있다면, `LEFT OUTER JOIN` 으로 작성해야 합니다.)
 
-### EntityRowMapper
+### 1.4.1. EntityRowMapper
 Spring Data JDBC 의 CrudRepository 에서 사용하는 RowMapper 입니다.
 
 - EntityRowMapper 는 SQL 조회 결과를 ROW 단위로 1:1 연관관계까지 매핑합니다.
@@ -313,7 +313,7 @@ ORDER BY board_index
 
 - Spring Data JDBC CrudRepository 동작과 동일하며, `N+1` 쿼리가 실행될 수 있습니다.
 
-### AggregateResultSetExtractor
+### 1.4.2. AggregateResultSetExtractor
 `SELECT` 조회 결과 중 1:N 관계 결과까지 Grouping 해서 결과 객체에 매핑합니다.
 
 - `@EntityGraph` 와 비슷하게 EAGER Fetch 없이 한번에 조회한 결과를 매핑합니다.
@@ -335,7 +335,7 @@ ORDER BY board_index
 
 - `AggregateResultSetExtractor` 를 사용하기 위해서 Grouping Entity 는 `@Id` 컬럼 필드는 필수입니다.
 
-## SqlGeneratorSupport (SqlAware)
+## 1.5. SqlGeneratorSupport (SqlAware)
 
 SQL 작성을 지원하는 `SqlProvider` 를 주입 받아서 제공합니다.
 `SqlProvider` 는 `columns`, `tables`, `aggregateColumns`, `aggregateTables` 메소드를 제공한다.
@@ -395,7 +395,7 @@ class BoardSql extends SqlGeneratorSupport {
 - `${sql.aggregateColumns(Board)}`: `1:N` 연관관계를 포함한 SELECT Column 구문을 출력한다. (AggregateResultSetExtractor 에 대응)
 - `${sql.aggregateTables(Board)}`: `1:N` 연관관계를 포함한 FROM JOIN 구문을 출력한다. (AggregateResultSetExtractor 에 대응)
 
-## SqlParameterSource
+## 1.6. SqlParameterSource
 - `JdbcOperations` 에서 SQL 파라미터를 바인딩하깅 위해 SqlParameterSource 를 제공해야 합니다.
 - SqlParameterSource 는 `beanParameterSource`, `mapParameterSource`, `entityParameterSource`, `compositeSqlParameterSource` 를 제공합니다.
 
@@ -431,7 +431,7 @@ public List<Order> findByPurchaserNo(String purchaserNo, OrderCriteria criteria)
 - entityParameterSource: Spring Data JDBC 의 매핑 정보를 사용해서 파라미터 binding 할 수 있다. (@Column)
 - compositeSqlParameterSource: 복합 SqlParameterSource 를 조합한 파라미터로 전달해서 binding 할 수 있다.
 
-## SingleValueSelectTrait
+## 1.7. SingleValueSelectTrait
 `count` 결과와 같이 단일 컬럼 결과를 매핑하는 `JdbcOperations` 호출할 때 `SingleValueSelectTrait` 을 사용할 수 있습니다.
 
 ```java
@@ -464,16 +464,16 @@ class OrderSql extends SqlGeneratorSupport {
     }
 ```
 
-## SqlParameterSourceFactory
+## 1.8. SqlParameterSourceFactory
 SqlParameterSource (`beanParameterSource`, `mapParameterSource`, `entityParameterSource`) 를 생성한다.
 `DefaultSqlParameterSourceFactory` (Default) 와 `EntityConvertibleSqlParameterSourceFactory` 가 제공된다.
 SqlParameterSourceFactory 에 등록된 Converter 등의 설정은 Spring Data JDBC CrudRepository 와 별도로 설정됩니다.
 
-### DefaultSqlParameterSourceFactory
+### 1.8.1 DefaultSqlParameterSourceFactory
 - 기본 JDBC Parameter 컨버팅 전략 사용 (Default 설정)
 - 생성한 ParameterSource 는 JdbcDriver 의 Type Converting 전략에 의존한다.
 
-### EntityConvertibleSqlParameterSourceFactory
+### 1.8.2 EntityConvertibleSqlParameterSourceFactory
 - 몇가지 타입에 대한 ParameterSource Type Converter 등록 지원
 
 ```java
@@ -500,7 +500,7 @@ public class JdbcConfig extends JdbcPlusSqlConfiguration {
 }
 ```
 
-### ConvertibleParameterSourceFactory
+### 1.8.3 ConvertibleParameterSourceFactory
 `JdbcParameterSourceConverter`, `FallbackParameterSource`, `PaddingIterable` 설정을 적용한 SqlParameterSource 를 생성한다.
 
 * JdbcParameterSourceConverter: ParameterSource Converting 에 적용할 Converter 를 등록한다.
@@ -535,7 +535,7 @@ WEHERE id IN ("1", "2", "3", "4", "5", "6", "6", "6")
 
 **Spring Data JDBC CrudRepository 에는 적용되지 않습니다.**
 
-### JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)
+### 1.8.4 JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)
 Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapper 를 등록할 수 있다.
 
 * Default Converter
@@ -552,9 +552,9 @@ Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapp
 
 **Spring Data JDBC CrudRepository 에는 적용되지 않습니다.**
 
-# Spring Boot Starter Data JDBC Plus Repository
+# 2. Spring Boot Starter Data JDBC Plus Repository
 
-## JdbcRepository
+## 2.1. JdbcRepository
 - Spring Data JDBC 의 CrudRepository 는 save 메소드를 제공 합니다. (merge)
 - `@Id` 생성 전략에 따라 insert 를 직접 호출할 필요가 있습니다.
 - insert / update 를 직접 호출할 때 `JdbcRepository` 를 상속해서 기능을 제공할 수 있습니다.
@@ -657,7 +657,7 @@ public class OrderService {
 }
 ```
 
-## Reactive Type Support
+## 2.2. Reactive Type Support
 - Spring Data JDBC 에서는 `CrudRepository` 확장 메소드 반환 타입으로 Reactive(`Flux`, `Mono`) 타입을 허용하지 않는다.
 - 간단한 설정으로 Reactive(`Flux`, `Mono`) 타입을 반환타입으로 가지는 확장 메소드를 선언할 수 있도록 지원한다.
 ```yml
