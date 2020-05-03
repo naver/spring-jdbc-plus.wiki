@@ -238,6 +238,8 @@ public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
         this.getAggregateResultSetExtractor(OrderDto.class));  // 조회 결과를 AggregateResultSetExtractor 로 매핑합니다.
 }
 ```
+(4) 조회 결과를 `AfterLoadEvent`, `AfterLoadCallback` 로 발행 [4.8. Entity Callbacks](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#entity-callbacks) 
+- `JdbcRepositorySupport` 는 조회 결과 Event 및 Callback 을 `ApplicationEventPublisher`, `EntityCallbacks` 에 발행합니다.
 
 ## EntityRowMapper, AggregateResultSetExtractor
 AggregateResultSetExtractor 와 EntityRowMapper 는 조회 결과 매핑 방식에 차이가 있으며, 연관관계가 존재할 경우 SQL 의 JOIN 구문도 이에 맞춰서 작성해야 합니다.
