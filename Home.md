@@ -1,1 +1,1 @@
-# Spring JDBC SQL (2.0.0.RC1)
+# Spring JDBC SQL (2.0.0.RC2)
