@@ -4,7 +4,7 @@
 
 ---
 
-- [Spring Data JDBC Reference](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#reference)
+- [Spring Data JDBC Reference Documentation](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#reference)
 - [Why Spring Data JDBC?](https://github.com/spring-projects/spring-data-jdbc/wiki#why-spring-data-jdbc)
 - [Spring Data JDBC, References, and Aggregates](https://spring.io/blog/2018/09/24/spring-data-jdbc-references-and-aggregates)
 - [The New Kid on the Block: Spring Data JDBC](https://www.youtube.com/watch?v=AnIouYdwxo0)
