@@ -537,7 +537,7 @@ Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapp
     - LocalDateTimeParameterTypeConverter: `LocalDateTime` 타입을 `Date` 로 변환한다.
     - LocalDateParameterTypeConverter: `LocalDate` 타입을 `Date` 로 변환한다.
     - ZonedDateTimeParameterTypeConverter: `ZonedDateTime` 타입을 `Date` 로 변환한다.
-    - UuidToByteTypeConverter: `UUID` 타입을 `byte[16]` 로 변환한다. (Binary(16))
+    - UuidToStringTypeConverter: `UUID` 타입을 `String` 으로 변환한다. (VARCHAR(36))
     - EnumToNameConverter: `ENUM` 타입을 `name` 으로 변환한다.
 
 * Unwrapper
