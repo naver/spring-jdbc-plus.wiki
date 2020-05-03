@@ -550,7 +550,7 @@ Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapp
 **Spring Data JDBC CrudRepository 에는 적용되지 않습니다.**
 
 # 2. Spring Boot Starter Data JDBC Plus Repository
-- Spring Data JDBC 의 CrudRepository 에 추가 기능을 제공합니다.
+- Spring Data JDBC 의 CrudRepository 에 확장 및 추가 기능을 제공합니다.
 
 ## 2.1. JdbcRepository
 - Spring Data JDBC 의 CrudRepository 는 save 메소드를 제공 합니다. (merge)
