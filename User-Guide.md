@@ -652,3 +652,21 @@ public class OrderService {
 ```
 
 ## Reactive Type Support
+- Spring Data JDBC 에서는 `CrudRepository` 확장 메소드 반환 타입으로 Reactive(`Flux`, `Mono`) 타입을 허용하지 않는다.
+- 간단한 설정으로 Reactive(`Flux`, `Mono`) 타입을 반환타입으로 가지는 확장 메소드를 선언할 수 있도록 지원한다.
+```yml
+spring:
+  data:
+    jdbc:
+      plus:
+        repositories:
+          reactive-support: true
+```
+```java
+public interface OrderRepository extends CrudRepository<Order, Long>, OrderRepositoryCustom {
+}
+
+public interface OrderRepositoryCustom {
+    Flux<Order> findOrders(String purchaserId);
+}
+```
