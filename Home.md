@@ -1,4 +1,4 @@
-# Spring JDBC SQL (2.0.0.RC2)
+# Spring JDBC Plus (2.0.0.RC2)
 
 - [User Guide](https://github.com/naver/spring-jdbc-plus/wiki/User-Guide)
 
