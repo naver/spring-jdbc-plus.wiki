@@ -5,13 +5,14 @@
 1. [Spring Boot Starter Data JDBC Plus SQL](#spring-boot-starter-data-jdbc-plus-sql)
     1. [Gradle / Maven Dependency](#gradle---maven-dependency)
     2. [JdbcRepositorySupport, JdbcDaoSupport](#jdbcrepositorysupport--jdbcdaosupport)
-    3. [EntityRowMapper, AggregateResultSetExtractor](#entityrowmapper--aggregateresultsetextractor)
+    3. [JdbcReactiveDaoSupport](#jdbcreactivedaosupport)
+    4. [EntityRowMapper, AggregateResultSetExtractor](#entityrowmapper--aggregateresultsetextractor)
         1. [EntityRowMapper](#entityrowmapper)
         2. [AggregateResultSetExtractor](#aggregateresultsetextractor)
-    4. [SqlGeneratorSupport (SqlAware)](#sqlgeneratorsupport--sqlaware-)
-    5. [SqlParameterSource](#sqlparametersource)
-    6. [SingleValueSelectTrait](#singlevalueselecttrait)
-    7. [SqlParameterSourceFactory](#sqlparametersourcefactory)
+    5. [SqlGeneratorSupport (SqlAware)](#sqlgeneratorsupport--sqlaware-)
+    6. [SqlParameterSource](#sqlparametersource)
+    7. [SingleValueSelectTrait](#singlevalueselecttrait)
+    8. [SqlParameterSourceFactory](#sqlparametersourcefactory)
         1. [DefaultSqlParameterSourceFactory](#defaultsqlparametersourcefactory)
         2. [EntityConvertibleSqlParameterSourceFactory](#entityconvertiblesqlparametersourcefactory)
         3. [ConvertibleParameterSourceFactory](#convertibleparametersourcefactory)
@@ -240,6 +241,11 @@ public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
 ```
 (4) 조회 결과를 `AfterLoadEvent`, `AfterLoadCallback` 로 발행 [4.8. Entity Callbacks](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#entity-callbacks) 
 - `JdbcRepositorySupport` 는 조회 결과 Event 및 Callback 을 `ApplicationEventPublisher`, `EntityCallbacks` 에 발행합니다.
+
+## JdbcReactiveDaoSupport
+- `JdbcDaoSupport` 를 상속하고, Reactive(Flux) 조회 메소드를 제공한다.
+- JDBC Query 실행은 BLOCKING 이지만, Excel Download 와 같이 `Asynchronous Stream` 이 효과적일 때 사용할 수 있다.
+- `CustomRepository` 확장과 같이 사용하기 위해서는 `spring-data-jdbc-plus-repository` 의 `reactive-support` 옵션이 활성화 되야 한다.[Reactive Type Support](#reactive-type-support)
 
 ## EntityRowMapper, AggregateResultSetExtractor
 AggregateResultSetExtractor 와 EntityRowMapper 는 조회 결과 매핑 방식에 차이가 있으며, 연관관계가 존재할 경우 SQL 의 JOIN 구문도 이에 맞춰서 작성해야 합니다.
