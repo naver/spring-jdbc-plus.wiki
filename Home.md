@@ -1,7 +1,9 @@
 # Spring JDBC Plus (2.0.0.RC2)
 
 Spring Data JDBC 를 애플리케이션 개발에 사용하면서 필요한 기능 추가 및 확장을 지원합니다.
+
 기본 동작 및 방향성은 `Spring Data JDBC` 를 따릅니다.
+
 `Spring Data JDBC RC2` 와 호환됩니다.
 
 - [User Guide](https://github.com/naver/spring-jdbc-plus/wiki/User-Guide)
