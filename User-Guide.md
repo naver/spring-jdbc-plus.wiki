@@ -492,7 +492,7 @@ public class JdbcConfig extends JdbcPlusSqlConfiguration {
         JdbcParameterSourceConverter converter = new DefaultJdbcParameterSourceConverter();
         ConvertibleParameterSourceFactory parameterSourceFactory = new ConvertibleParameterSourceFactory(converter, null);
         parameterSourceFactory.setPaddingIterableParam(true);
-        return converter;
+        return parameterSourceFactory;
     }
 }
 ```
