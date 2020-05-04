@@ -1,6 +1,6 @@
 # Contents
 
-[Spring Data JDBC Reference Documentation](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC1/reference/html/#reference)
+[Spring Data JDBC Reference Documentation](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#reference)
 
 1. [Spring Boot Starter Data JDBC Plus SQL](#1-spring-boot-starter-data-jdbc-plus-sql)
     - 1.1. [Gradle / Maven Dependency](#11-gradle--maven-dependency)
@@ -45,10 +45,10 @@ buildscript {
 }
 
 dependencies {
-    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql:2.0.0.RC1")
-    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RC1")
-    implementation("org.springframework.data:spring-data-relational:2.0.0.RC1")
-    implementation("org.springframework.data:spring-data-commons:2.3.0.RC1")
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql:2.0.0.RC2")
+    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RC2")
+    implementation("org.springframework.data:spring-data-relational:2.0.0.RC2")
+    implementation("org.springframework.data:spring-data-commons:2.3.0.RC2")
 }
 ```
 
@@ -65,22 +65,22 @@ dependencies {
 <dependency>
 	<groupId>org.springframework.boot</groupId>
 	<artifactId>com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql</artifactId>
-	<version>2.0.0.RC1</version>
+	<version>2.0.0.RC2</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-jdbc</artifactId>
-	<version>2.0.0.RC1</version>
+	<version>2.0.0.RC2</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-relational</artifactId>
-	<version>2.0.0.RC1</version>
+	<version>2.0.0.RC2</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-commons</artifactId>
-	<version>2.3.0.RC1</version>
+	<version>2.3.0.RC2</version>
 </dependency>
 ```
 
@@ -574,10 +574,10 @@ buildscript {
 }
 
 dependencies {
-    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:2.0.0.RC1")
-    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RC1")
-    implementation("org.springframework.data:spring-data-relational:2.0.0.RC1")
-    implementation("org.springframework.data:spring-data-commons:2.3.0.RC1")
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:2.0.0.RC2")
+    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RC2")
+    implementation("org.springframework.data:spring-data-relational:2.0.0.RC2")
+    implementation("org.springframework.data:spring-data-commons:2.3.0.RC2")
 }
 ```
 
@@ -594,22 +594,22 @@ dependencies {
 <dependency>
 	<groupId>org.springframework.boot</groupId>
 	<artifactId>com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository</artifactId>
-	<version>2.0.0.RC1</version>
+	<version>2.0.0.RC2</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-jdbc</artifactId>
-	<version>2.0.0.RC1</version>
+	<version>2.0.0.RC2</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-relational</artifactId>
-	<version>2.0.0.RC1</version>
+	<version>2.0.0.RC2</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-commons</artifactId>
-	<version>2.3.0.RC1</version>
+	<version>2.3.0.RC2</version>
 </dependency>
 ```
 
