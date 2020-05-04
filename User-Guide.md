@@ -557,6 +557,7 @@ Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapp
 - `@Id` 생성 전략에 따라 insert 를 직접 호출할 필요가 있습니다.
 - insert / update 를 직접 호출할 때 `JdbcRepository` 를 상속해서 기능을 제공할 수 있습니다.
 - Spring Data JDBC 에서는 insert / update 메소드를 직접 제공할 계획이 없습니다. [DATAJDBC-282](https://jira.spring.io/browse/DATAJDBC-282)
+- `spring-data-jdbc-plus-repository` dependency 를 가지면, Entity 에 `@Table` 을 선언해야 합니다.
 
 * Gradle
 ```gradle
