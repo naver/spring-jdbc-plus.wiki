@@ -1,4 +1,4 @@
-[Spring Data JDBC Reference Documentation](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC1/reference/html/#reference)
+[Spring Data JDBC Reference Documentation](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#reference)
 
 1. [Spring Boot Starter Data JDBC Plus SQL](https://github.com/naver/spring-jdbc-plus/wiki/User-Guide#1-spring-boot-starter-data-jdbc-plus-sql)
 
