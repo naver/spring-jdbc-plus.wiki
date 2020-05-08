@@ -10,6 +10,9 @@ Spring Data JDBC 를 애플리케이션 개발에 사용하면서 필요한 기�
 
 ---
 
+- [발표 자료](https://docs.google.com/presentation/d/1E7Y_L8TO6ZRZfFjBO6f_GBZxzdV0Klw0XNuH1Kv4JWA/edit#slide=id.p1)
+- [샘플 코드](https://github.com/mhyeon-lee/spring-data-sample-codes)
+---
 - [Spring Data JDBC Reference Documentation](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#reference)
 - [Why Spring Data JDBC?](https://github.com/spring-projects/spring-data-jdbc/wiki#why-spring-data-jdbc)
 - [Spring Data JDBC, References, and Aggregates](https://spring.io/blog/2018/09/24/spring-data-jdbc-references-and-aggregates)
