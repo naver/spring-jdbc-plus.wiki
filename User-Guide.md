@@ -1,6 +1,6 @@
 # Contents
 
-[Spring Data JDBC Reference Documentation](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#reference)
+[Spring Data JDBC Reference Documentation](https://docs.spring.io/spring-data/jdbc/docs/current/reference/html/#reference)
 
 1. [Spring Boot Starter Data JDBC Plus SQL](#1-spring-boot-starter-data-jdbc-plus-sql)
     - 1.1. [Gradle / Maven Dependency](#11-gradle--maven-dependency)
@@ -31,56 +31,35 @@
 ## 1.1. Gradle / Maven Dependency
 * Gradle
 ```gradle
-buildscript {
-    repositories {
-        mavenCentral()
-        mavenLocal()
-        maven {
-            url "https://repo.spring.io/milestone/"
-        }
-    }
-    dependencies {
-        classpath("org.springframework.boot:spring-boot-gradle-plugin:2.2.6.RELEASE")
-    }
-}
-
 dependencies {
-    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql:2.0.0.RC2")
-    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RC2")
-    implementation("org.springframework.data:spring-data-relational:2.0.0.RC2")
-    implementation("org.springframework.data:spring-data-commons:2.3.0.RC2")
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql:2.0.0.RELEASE")
+    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RELEASE")
+    implementation("org.springframework.data:spring-data-relational:2.0.0.RELEASE")
+    implementation("org.springframework.data:spring-data-commons:2.3.0.RELEASE")
 }
 ```
 
 * Maven
 ```xml
-<repositories>
-    <repository>
-        <id>repository.spring.milestone</id>
-        <name>Spring Milestone Repository</name>
-        <url>http://repo.spring.io/milestone</url>
-    </repository>
-</repositories>
-
 <dependency>
 	<groupId>com.navercorp.spring</groupId>
 	<artifactId>spring-boot-starter-data-jdbc-plus-sql</artifactId>
-	<version>2.0.0.RC2</version>
+	<version>2.0.0.RELEASE</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-jdbc</artifactId>
-	<version>2.0.0.RC2</version>
+	<version>2.0.0.RELEASE</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-relational</artifactId>
-	<version>2.0.0.RC2</version>
+	<version>2.0.0.RELEASE</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-commons</artifactId>
-	<version>2.3.0.RC2</version>
+	<version>2.3.0.RELEASE</version>
 </dependency>
 ```
 
@@ -236,7 +215,7 @@ public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
         this.getAggregateResultSetExtractor(OrderDto.class));  // 조회 결과를 AggregateResultSetExtractor 로 매핑합니다.
 }
 ```
-(4) 조회 결과를 `AfterLoadEvent`, `AfterLoadCallback` 로 발행 [4.8. Entity Callbacks](https://docs.spring.io/spring-data/jdbc/docs/2.0.0.RC2/reference/html/#entity-callbacks) 
+(4) 조회 결과를 `AfterLoadEvent`, `AfterLoadCallback` 로 발행 [4.8. Entity Callbacks](https://docs.spring.io/spring-data/jdbc/docs/current/reference/html/#entity-callbacks) 
 - `JdbcRepositorySupport` 는 조회 결과 Event 및 Callback 을 `ApplicationEventPublisher`, `EntityCallbacks` 에 발행합니다.
 
 ## 1.3. JdbcReactiveDaoSupport
@@ -561,56 +540,35 @@ Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapp
 
 * Gradle
 ```gradle
-buildscript {
-    repositories {
-        mavenCentral()
-        mavenLocal()
-        maven {
-            url "https://repo.spring.io/milestone/"
-        }
-    }
-    dependencies {
-        classpath("org.springframework.boot:spring-boot-gradle-plugin:2.2.6.RELEASE")
-    }
-}
-
 dependencies {
-    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:2.0.0.RC2")
-    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RC2")
-    implementation("org.springframework.data:spring-data-relational:2.0.0.RC2")
-    implementation("org.springframework.data:spring-data-commons:2.3.0.RC2")
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:2.0.0.RELEASE")
+    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RELEASE")
+    implementation("org.springframework.data:spring-data-relational:2.0.0.RELEASE")
+    implementation("org.springframework.data:spring-data-commons:2.3.0.RELEASE")
 }
 ```
 
 * Maven
 ```xml
-<repositories>
-    <repository>
-        <id>repository.spring.milestone</id>
-        <name>Spring Milestone Repository</name>
-        <url>http://repo.spring.io/milestone</url>
-    </repository>
-</repositories>
-
 <dependency>
 	<groupId>org.springframework.boot</groupId>
 	<artifactId>com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository</artifactId>
-	<version>2.0.0.RC2</version>
+	<version>2.0.0.RELEASE</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-jdbc</artifactId>
-	<version>2.0.0.RC2</version>
+	<version>2.0.0.RELEASE</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-relational</artifactId>
-	<version>2.0.0.RC2</version>
+	<version>2.0.0.RELEASE</version>
 </dependency>
 <dependency>
 	<groupId>org.springframework.data</groupId>
 	<artifactId>spring-data-commons</artifactId>
-	<version>2.3.0.RC2</version>
+	<version>2.3.0.RELEASE</version>
 </dependency>
 ```
 
