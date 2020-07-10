@@ -221,7 +221,7 @@ public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
 ## 1.3. JdbcReactiveDaoSupport
 - `JdbcDaoSupport` 를 상속하고, Reactive(Flux) 조회 메소드를 제공한다.
 - JDBC Query 실행은 BLOCKING 이지만, Excel Download 와 같이 `Asynchronous Stream` 이 효과적일 때 사용할 수 있다.
-- `CustomRepository` 확장과 같이 사용하기 위해서는 `spring-data-jdbc-plus-repository` 의 `reactive-support` 옵션이 활성화 되야 한다.[Reactive Type Support](#reactive-type-support)
+- `CustomRepository` 확장과 같이 사용하기 위해서는 `spring-data-jdbc-plus-repository` 의 `reactive-support` 옵션이 활성화 되야 한다.[Reactive Type Support](#22-reactive-type-support)
 
 ## 1.4. EntityRowMapper, AggregateResultSetExtractor
 AggregateResultSetExtractor 와 EntityRowMapper 는 조회 결과 매핑 방식에 차이가 있으며, 연관관계가 존재할 경우 SQL 의 JOIN 구문도 이에 맞춰서 작성해야 합니다.
