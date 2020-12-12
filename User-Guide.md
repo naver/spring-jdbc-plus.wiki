@@ -526,6 +526,9 @@ Default `Converter` 가 내장되어 있으며, 추가 타입 Converter, Unwrapp
     - `AggregateReference` 와 같이 Wrapping 된 값을 Unwrapping 할 수 있는 Unwrapper 를 등록할 수 있다.
     - Unwrapper 가 적용되면, Unwrapping 한 결과를 Converter 로 한번 더 변환 동작할 수 있다.
 
+Converter 와 Unwrapper 는 정확한 타입에만 매칭되서 적용된다.
+매칭 조건을 직접 작성할 필요가 있다면, ConditionalConverter 와 ConditionalUnwrapper 를 등록할 수 있다.
+`matches` 메소드를 구현하면 조건에 맞는 Converter 와 Unwrapper 가 선택된다.
 **Spring Data JDBC CrudRepository 에는 적용되지 않습니다.**
 
 # 2. Spring Boot Starter Data JDBC Plus Repository
