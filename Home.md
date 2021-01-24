@@ -1,4 +1,4 @@
-# Spring JDBC Plus (2.1.3)
+# Spring JDBC Plus (2.1.4)
 
 Spring Data JDBC 를 애플리케이션 개발에 사용하면서 필요한 기능 추가 및 확장을 지원합니다.
 
