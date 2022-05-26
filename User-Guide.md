@@ -32,10 +32,7 @@
 * Gradle
 ```gradle
 dependencies {
-    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql:2.0.0.RELEASE")
-    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RELEASE")
-    implementation("org.springframework.data:spring-data-relational:2.0.0.RELEASE")
-    implementation("org.springframework.data:spring-data-commons:2.3.0.RELEASE")
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql:2.3.4")
 }
 ```
 
@@ -44,22 +41,7 @@ dependencies {
 <dependency>
 	<groupId>com.navercorp.spring</groupId>
 	<artifactId>spring-boot-starter-data-jdbc-plus-sql</artifactId>
-	<version>2.0.0.RELEASE</version>
-</dependency>
-<dependency>
-	<groupId>org.springframework.data</groupId>
-	<artifactId>spring-data-jdbc</artifactId>
-	<version>2.0.0.RELEASE</version>
-</dependency>
-<dependency>
-	<groupId>org.springframework.data</groupId>
-	<artifactId>spring-data-relational</artifactId>
-	<version>2.0.0.RELEASE</version>
-</dependency>
-<dependency>
-	<groupId>org.springframework.data</groupId>
-	<artifactId>spring-data-commons</artifactId>
-	<version>2.3.0.RELEASE</version>
+	<version>2.3.4</version>
 </dependency>
 ```
 
@@ -544,10 +526,7 @@ Converter 와 Unwrapper 는 정확한 타입에만 매칭되서 적용된다.
 * Gradle
 ```gradle
 dependencies {
-    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:2.0.0.RELEASE")
-    implementation("org.springframework.data:spring-data-jdbc:2.0.0.RELEASE")
-    implementation("org.springframework.data:spring-data-relational:2.0.0.RELEASE")
-    implementation("org.springframework.data:spring-data-commons:2.3.0.RELEASE")
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:2.3.4")
 }
 ```
 
@@ -556,22 +535,7 @@ dependencies {
 <dependency>
 	<groupId>org.springframework.boot</groupId>
 	<artifactId>com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository</artifactId>
-	<version>2.0.0.RELEASE</version>
-</dependency>
-<dependency>
-	<groupId>org.springframework.data</groupId>
-	<artifactId>spring-data-jdbc</artifactId>
-	<version>2.0.0.RELEASE</version>
-</dependency>
-<dependency>
-	<groupId>org.springframework.data</groupId>
-	<artifactId>spring-data-relational</artifactId>
-	<version>2.0.0.RELEASE</version>
-</dependency>
-<dependency>
-	<groupId>org.springframework.data</groupId>
-	<artifactId>spring-data-commons</artifactId>
-	<version>2.3.0.RELEASE</version>
+	<version>2.3.4</version>
 </dependency>
 ```
 
