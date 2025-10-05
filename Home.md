@@ -1,7 +1,6 @@
 # Spring JDBC Plus
 
 Spring JDBC Plus is useful extension of Spring Data JDBC for custom SQL SELECT Statement and etc.
-
 The default behavior and orientation follows 'Spring Data JDBC'.
 
 
