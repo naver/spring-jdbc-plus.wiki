@@ -22,7 +22,7 @@
 2. [Spring Boot Starter Data JDBC Plus Repository](#2-spring-boot-starter-data-jdbc-plus-repository)
     - 2.1. [JdbcRepository](#21-jdbcrepository)
     - 2.2. [Reactive Type Support](#22-reactive-type-support)
-    - 2.3. [@SoftDeleteColumn](#23-@softdeletecolumn]
+    - 2.3. [@SoftDeleteColumn](#23-@softdeletecolumn)
 ---
 
 
