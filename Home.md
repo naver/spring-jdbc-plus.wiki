@@ -1,8 +1,8 @@
 # Spring JDBC Plus
 
-Spring Data JDBC 를 애플리케이션 개발에 사용하면서 필요한 기능 추가 및 확장을 지원합니다.
+Spring JDBC Plus is useful extension of Spring Data JDBC for custom SQL SELECT Statement and etc.
 
-기본 동작 및 방향성은 `Spring Data JDBC` 를 따릅니다.
+The default behavior and orientation follows 'Spring Data JDBC'.
 
 
 - [User Guide](https://github.com/naver/spring-jdbc-plus/wiki/User-Guide)
