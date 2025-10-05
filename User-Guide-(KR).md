@@ -526,7 +526,7 @@ Converter 와 Unwrapper 는 정확한 타입에만 매칭되서 적용된다.
 * Gradle
 ```gradle
 dependencies {
-    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:2.3.4")
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:3.3.5")
 }
 ```
 
@@ -535,7 +535,7 @@ dependencies {
 <dependency>
 	<groupId>org.springframework.boot</groupId>
 	<artifactId>com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository</artifactId>
-	<version>2.3.4</version>
+	<version>3.3.5</version>
 </dependency>
 ```
 
