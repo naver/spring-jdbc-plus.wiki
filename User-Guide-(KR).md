@@ -513,6 +513,78 @@ Converter 와 Unwrapper 는 정확한 타입에만 매칭되서 적용된다.
 `matches` 메소드를 구현하면 조건에 맞는 Converter 와 Unwrapper 가 선택된다.
 **Spring Data JDBC CrudRepository 에는 적용되지 않습니다.**
 
+## 1.9 SqlTableAlias
+```JAVA
+@Value
+@Builder
+@Table("post")
+public class PostDto {
+    @Id
+    Long id;
+
+    @Column
+    Post post;
+
+    @SqlTableAlias("p_labels")
+    @MappedCollection(idColumn = "board_id")
+    Set<Label> labels;
+}
+```
+
+```kotlin
+
+// In custom SQL
+
+val sql = """
+SELECT ${sql.aggregateColumns(PostDto::class.java)}
+FROM n_post AS post
+LEFT OUTER JOIN n_label AS p_labels
+ON post.board_id = p_labels.board_id
+"""
+```
+
+`@SqlTableAlias` 는 SQL 에서 table 의 AS 이름을 지정할 수 있는 기능입니다.
+Custom SQL Statement 를 작성할 때 유용하게 사용할 수 있습니다.
+`Class`, `Field`, `Method` 에 적용될 수 있습니다.
+
+
+## 1.10 @SqlFunction
+
+`@SqlFunction` 은 field 또는 method 에 설정할 수 있는 annotation 입니다.
+특정 column 을 SQL function 으로 매핑하고 싶을 때 사용할 수 있습니다.
+
+```Java
+@Table("n_order")
+@Getter
+@Builder
+public class Order {
+	@Id
+	private Long id;
+
+	@SqlFunction(expressions = {SqlFunction.COLUMN_NAME, "0"})
+	private Long price;
+
+	private OrderStatus status;
+
+	private String purchaserNo;
+
+	public void complete() {
+		this.status = OrderStatus.COMPLETED;
+	}
+}
+```
+
+이 Entity 는 columns 로 아래의 SQL 을 기본적으로 생성하게됩니다.
+
+```SQL
+`n_order`.`id` AS `id`,
+COALESCE(`n_order`.`price`, 0) AS `price`,
+`n_order`.`status` AS `status`,
+`n_order`.`purchaser_no` AS `purchaser_no`
+```
+
+null default 를 SQL level 에서 설정하고 싶을 때 유용합니다
+
 # 2. Spring Boot Starter Data JDBC Plus Repository
 - Spring Data JDBC 의 CrudRepository 에 확장 및 추가 기능을 제공합니다.
 
@@ -600,3 +672,27 @@ public interface OrderRepositoryCustom {
     Flux<Order> findOrders(String purchaserId);
 }
 ```
+
+## 2.3. @SoftDeleteColumn
+
+```JAVA
+@Value
+@Builder
+@Table("article")
+static class SoftDeleteArticle {
+	@Id
+	Long id;
+
+	String contents;
+
+	@SoftDeleteColumn.Boolean(valueAsDeleted = "true")
+	boolean deleted;
+}
+```
+
+`@SoftDeleteColumn` 은 Soft Delete 기능을 위해 만들어졌습니다
+spring-data-jdbc 의 default `DELETE` 기능을 override 하여
+해당 필드에 대한 update 를 실행하게 됩니다.
+
+`boolean`, `String` type 을 지원하고 있으며 각각
+`@SoftDeleteColumn.Boolean` 이나 `@SoftDeleteColumn.String` 을 사용하여 세팅할 수 있습니다.
