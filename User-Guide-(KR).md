@@ -18,11 +18,11 @@
         - 1.8.3. [ConvertibleParameterSourceFactory](#183-convertibleparametersourcefactory)
         - 1.8.4. [JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)](#184-jdbcparametersourceconverter-defaultjdbcparametersourceconverter)
     - 1.9. [SqlTableAlias](#19-sqltablealias)
-    - 1.10. [@SqlFunction](#110-@sqlfunction)
+    - 1.10. [@SqlFunction](#110-sqlfunction)
 2. [Spring Boot Starter Data JDBC Plus Repository](#2-spring-boot-starter-data-jdbc-plus-repository)
     - 2.1. [JdbcRepository](#21-jdbcrepository)
     - 2.2. [Reactive Type Support](#22-reactive-type-support)
-    - 2.3. [@SoftDeleteColumn](#23-@softdeletecolumn)
+    - 2.3. [@SoftDeleteColumn](#23-softdeletecolumn)
 ---
 
 
