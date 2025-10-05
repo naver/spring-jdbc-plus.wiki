@@ -4,7 +4,7 @@ Spring JDBC Plus is useful extension of Spring Data JDBC for custom SQL SELECT S
 The default behavior and orientation follows 'Spring Data JDBC'.
 
 
-- [User Guide](https://github.com/naver/spring-jdbc-plus/wiki/User-Guide)
+- [User Guide](https://github.com/naver/spring-jdbc-plus/wiki/User-Guide-%28KR%29)
 
 ---
 
