@@ -209,9 +209,11 @@ public List<OrderDto> selectByPurchaserNo(String purchaserNo) {
 - To use `CustomRepository` extensions, the `reactive-support` option of `spring-data-jdbc-plus-repository` must be activated. [Reactive Type Support](#22-reactive-type-support)
 
 ## 1.4. EntityRowMapper, AggregateResultSetExtractor
-AggregateResultSetExtractor  EntityRowMapper 는 조회 결과 매핑 방식에 차이가 있으며, 연관관계가 존재할 경우 SQL 의 JOIN 구문도 이에 맞춰서 작성해야 합니다.
 
-* 1:1, 1:N 연관관계 엔티티
+There is a difference in query result mapping between the `AggregateResultSetExtractor` and `EntitiyRowMapper`,
+requiring the SQL JOIN statement to be adjusted accordingly when associations are present.
+
+* 1:1, 1:N Relationship Entity
 ```java
 @Table("n_board")
 public class Board {
@@ -221,10 +223,10 @@ public class Board {
     private String name;
 
     @Column("board_id")
-    private Audit audit;    // 1:1 관계 (FK Column `n_audit.board_id`)
+    private Audit audit;    // 1:1 Relationship (FK Column `n_audit.board_id`)
 
     @MappedCollection(idColumn = "board_id", keyColumn = "board_index")
-    private List<Post> posts = new ArrayList<>();    // 1:N 관계 (FK Column `n_post.board_id`, Order By Column `n_post.board_index`)
+    private List<Post> posts = new ArrayList<>();    // 1:N Relationship (FK Column `n_post.board_id`, Order By Column `n_post.board_index`)
 }
 
 @Table("n_audit")
@@ -245,18 +247,18 @@ public class Post {
    private String content;
 }
 ```
-- 1:1 관계(n_board -> b_audit)는 JOIN 하더라도, 기준 테이블 "n_board" 의 ROW 결과가 중복되지 않습니다.
-- 1:N 관계(n_board -> n_post)는 JOIN 했을 때, n_post 의 연결 갯수만큼 기준 테이블 "n_board" 의 ROW 결과가 중복됩니다.
-    > (연관관계 데이터가 없을 수도 있다면, `LEFT OUTER JOIN` 으로 작성해야 합니다.)
+- 1:1 Relationship (n_board -> b_audit) does not introduce duplicates when joined.
+- 1:N Relationship results in the duplication of "n_board" rows by the number of associated n_post records.
+    > (If the associated data is optional, the SQL must be written using a `LEFT OUTER JOIN`)
 
 ### 1.4.1. EntityRowMapper
-Spring Data JDBC 의 CrudRepository 에서 사용하는 RowMapper 입니다.
+The RowMapper used by the `CrudRepository` in `Spring Data JDBC`
 
-- EntityRowMapper 는 SQL 조회 결과를 ROW 단위로 1:1 연관관계까지 매핑합니다.
-- 1:N 연관관계는 추가 SQL 을 실행(EAGER Fetch)해서 결과를 매핑합니다.
-- SQL 을 직접 작성할 때, 1:1 연관관계까지 `SELECT` 구문과 `FROM` 구문(JOIN 포함)을 작성해줘야 합니다.
+- The EntityRowMapper maps SQL query results row by row, including one-to-one relationships.
+- For 1:N relationship EntityRowMapper maps the query results using additional query execution (EAGER Fetch).
+- When write the SQL, you must write the `SELECT` and `FROM` clauses (including the `JOIN`) up to the one-to-one relationship.
 
-- 실행 SQL 작성
+- Writing the SELECT SQL
 ```sql
 SELECT n_board.id AS id, n_board.name AS name, audit.id AS audit_id, audit.name AS audit_name
 FROM n_board
@@ -264,7 +266,7 @@ LEFT OUTER JOIN n_audit AS audit
 WHERE id = :id
 ```
 
-- `n_post` 과의 1:N 연관관계는 추가 SQL 이 자동으로 실행되면서 결과가 매핑됩니다.
+- The `n_post` which represents the 'many' side of 1 to N relationship, is mapped using an additional SQL query, which is performed automatically (EAGER Fetch).
 ```sql
 SELECT n_post.id AS id, n_post.title AS title, n_post.content AS content
 FROM n_post
@@ -272,13 +274,13 @@ WHERE n_post.board_id = :board_id
 ORDER BY board_index
 ```
 
-- Spring Data JDBC CrudRepository 동작과 동일하며, `N+1` 쿼리가 실행될 수 있습니다.
+- This execution is exactly the same as the one performed by the `Spring Data JDBC CrudRepository`, which may lead to the `N+1` Query problem.
 
 ### 1.4.2. AggregateResultSetExtractor
-`SELECT` 조회 결과 중 1:N 관계 결과까지 Grouping 해서 결과 객체에 매핑합니다.
+The AggregateResultSetExtractor maps the `SELECT` query to the aggregate entity by grouping the data, supporting up to one-to-many relationships.
 
-- `@EntityGraph` 와 비슷하게 EAGER Fetch 없이 한번에 조회한 결과를 매핑합니다.
-- `1:N` LEFT OUTER JOIN 결과를 `1:N` 결과 객체에 Grouping 해서 매핑합니다.
+- There is no EAGER fetch mechanism equivalent to `@EntityGraph`; only a single SQL execution is used.
+- This maps the query results from a LEFT OUTER JOIN to the aggregate entity.
 
 | Board | Audit | Post |
 |---|---|---|
@@ -289,32 +291,32 @@ ORDER BY board_index
 | Board 2 | Audit 2 | Post 5 |
 
 ``` 
-# 매핑 결과 
+# The mapping results
 1. Board 1 / Audit 1 / Post 1, Post 2
 2. Board 2 / Audit 2 / Post 4, Post 5
 ```
 
-- `AggregateResultSetExtractor` 를 사용하기 위해서 Grouping Entity 는 `@Id` 컬럼 필드는 필수입니다.
+- To use the `AggregateResultSetExtractor`, the aggregate entity must have a field annotated with `@Id`.
 
 ## 1.5. SqlGeneratorSupport (SqlAware)
 
-SQL 작성을 지원하는 `SqlProvider` 를 주입 받아서 제공합니다.
-`SqlProvider` 는 `columns`, `tables`, `aggregateColumns`, `aggregateTables` 메소드를 제공한다.
+The `SqlGeneratorSupport` uses `SqlProvider` internally.
+The `SqlProvider` provides useful methods such as `columns`, `tables`, `aggregateColumns`, `aggregateTables`
 
-- JdbcRepositorySupport, JdbcDaoSupport 의 `sqls` 메소드를 사용하여, `SqlProvider` 를 주입 받을 수 있습니다.
+- An `SqlProvider` can be injected into `JdbcRepositorySupport` and `JdbcDaoSupport` via the `sqls` method.
 ```java
 public class BoardRepositoryImpl extends JdbcRepositorySupport<Board> implements BoardRepositoryCustom {
 	private final BoardSql sqls;
 
 	public BoardRepositoryImpl(EntityJdbcProvider entityJdbcProvider) {
 		super(Board.class, entityJdbcProvider);
-		this.sql = super.sqls(BoardSql::new);    // BoardSql 생성 및 SqlProvider 객체 주입
+		this.sql = super.sqls(BoardSql::new);    // Creating BoardSql and inject the SqlProvider.
 	}
 }
 ```
 
-SQL 작성 클래스는 Groovy 나 Kotlin 과 같이 MultiLine String 을 지원하는 언어의 도움을 받을 수 있다.
-> [Java 13 JEP 355: Text Blocks(Preview)](https://openjdk.java.net/jeps/355), [Java 14 JEP 368: Text Blocks(Second Preview)](https://openjdk.java.net/jeps/368) 를 활용할 수도 있다.
+The class defining the SQL can be written in `Groovy` or `Kotlin`, both of which support more convenient multiline strings than pure JAVA.
+> Also, you can use [Java 13 JEP 355: Text Blocks(Preview)](https://openjdk.java.net/jeps/355), [Java 14 JEP 368: Text Blocks(Second Preview)](https://openjdk.java.net/jeps/368).
 
 ```groovy
 # Groovy
@@ -351,13 +353,13 @@ class BoardSql extends SqlGeneratorSupport {
 }
 ```
 
-- `${sql.columns(Board)}`: `1:1` 연관관계에 해당하는 SELECT Column 구문을 출력한다. (EntityRowMapper 에 대응)
-- `${sql.tables(Board)}`: `1:1` 연관관계에 해당하는 FROM JOIN 구문을 출력한다. (EntityRowMapper 에 대응)
-- `${sql.aggregateColumns(Board)}`: `1:N` 연관관계를 포함한 SELECT Column 구문을 출력한다. (AggregateResultSetExtractor 에 대응)
-- `${sql.aggregateTables(Board)}`: `1:N` 연관관계를 포함한 FROM JOIN 구문을 출력한다. (AggregateResultSetExtractor 에 대응)
+- `${sql.columns(Board)}`: returns the SELECT columns for `1:1` relationships. (The counterpart of `EntityRowMapper`)
+- `${sql.tables(Board)}`: returns the FROM JOIN statements for `1:1` relationships. (The counterpart of `EntityRowMapper`)
+- `${sql.aggregateColumns(Board)}`: returns the SELECT columns for `1:N` relationships. (The counterpart of `AggregateResultSetExtractor`)
+- `${sql.aggregateTables(Board)}`: returns the FROM JOIN statements for `1:N` relationships. (The counterpart of `AggregateResultSetExtractor`)
 
 ## 1.6. SqlParameterSource
-- `JdbcOperations` 에서 SQL 파라미터를 바인딩하깅 위해 SqlParameterSource 를 제공해야 합니다.
+- When using `JdbcOperations`, you should provide an `SqlParameterSource` to bind the SQL parameters.
 - SqlParameterSource 는 `beanParameterSource`, `mapParameterSource`, `entityParameterSource`, `compositeSqlParameterSource` 를 제공합니다.
 
 ```java
