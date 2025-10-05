@@ -32,7 +32,7 @@
 * Gradle
 ```gradle
 dependencies {
-    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql:2.3.4")
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-sql:3.3.5")
 }
 ```
 
@@ -41,7 +41,7 @@ dependencies {
 <dependency>
 	<groupId>com.navercorp.spring</groupId>
 	<artifactId>spring-boot-starter-data-jdbc-plus-sql</artifactId>
-	<version>2.3.4</version>
+	<version>3.3.5</version>
 </dependency>
 ```
 
