@@ -360,6 +360,77 @@ class BoardSql extends SqlGeneratorSupport {
 
 ## 1.6. SqlParameterSource
 - When using `JdbcOperations`, you should provide an `SqlParameterSource` to bind the SQL parameters.
+- SqlParameterSource provides `beanParameterSource`, `mapParameterSource`, `entityParameterSource`, `compositeSqlParameterSource`
+
+```JAVA
+# JdbcRepositorySupport
+public List<Order> find(OrderCriteria criteria) {
+    String sql = this.sql.select();
+    return find(sql, beanParameterSource(criteria));  // beanParameterSource
+}
+
+public List<Order> findByPurchaserNo(String purchaserNo) {
+    String sql = this.sql.selectByPurchaserNo();
+    return find(sql, mapParameterSource()
+        .addValue("purchaserNo", purchaserNo));  // mapParameterSource
+}
+
+public List<Order> findByExample(Order order) {
+    String sql = this.sql.select();
+    return find(sql, entityParameterSource(order));  // entityParameterSource
+}
+
+public List<Order> findByPurchaserNo(String purchaserNo, OrderCriteria criteria) {
+    String sql = this.sql.selectExample;
+    return find(sql, compositeSqlParameterSource(
+        mapParameterSource().addValue("purchaserNo", purchaserNo),
+        beanParameterSource(criteria)
+    );  // compositeSqlParameterSource
+}
+```
+
+ * `beanParameterSource` : Using Object Getters for parameter binding
+ * `mapParameterSource` : Using map key/value for parameter binding
+ * `entityParameterSource` : Using Spring Data JDBC mapping information for parameter binding
+ * `compositeSqlParameterSource` : Parameter binding from combined sources
+
+## 1.7 SingleValueSelectTrait
+For mapping a single-column `ResultSet`, such as a `count` result.
+
+```JAVA
+public class OrderRepositoryImpl extends JdbcRepositorySupport<Order> 
+    implements OrderRepositoryCustom, SingleValueSelectTrait {
+	private final OrderSql sqls;
+
+	public OrderRepositoryImpl(EntityJdbcProvider entityJdbcProvider) {
+		super(Order.class, entityJdbcProvider);
+		this.sql = super.sqls(OrderSql::new);
+	}
+
+	@Override
+	public Long countByPurchaserNo(String purchaserNo) {
+		String sql = this.sql.countByPurchaserNo();
+		return selectSingleValue(sql, mapParameterSource()
+			.addValue("purchaserNo", purchaserNo),
+                       Long.class);
+	}
+}
+```
+
+```groovy
+class OrderSql extends SqlGeneratorSupport {
+    String countByPurchaserNo() {
+        """
+        SELECT count(id)
+        FROM n_order
+        WHERE purchaser_no = :purchaserNo
+        """
+    }
+```
+
+## 1.8 SqlParameterSourceFactory
+Generate `SqlParameterSource` (`beanParameterSource`, `mapParameterSource`, `entityParameterSource`).
+Spring JDBC Plus supplies `DefaultSqlParameterSourceFactory` (Default) and `EntityConvertibleSqlParameterSourceFactory`. The converter settings of `SqlParameterSourceFactory` should be set separately with Spring Data JDBC CrudRepository settings
 
 ----
 
