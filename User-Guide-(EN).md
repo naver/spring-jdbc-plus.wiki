@@ -432,6 +432,273 @@ class OrderSql extends SqlGeneratorSupport {
 Generate `SqlParameterSource` (`beanParameterSource`, `mapParameterSource`, `entityParameterSource`).
 Spring JDBC Plus supplies `DefaultSqlParameterSourceFactory` (Default) and `EntityConvertibleSqlParameterSourceFactory`. The converter settings of `SqlParameterSourceFactory` should be set separately with Spring Data JDBC CrudRepository settings
 
-----
+### 1.8.1 DefaultSqlParameterSourceFactory
+ * Using default JDBC Parameter converting strategy
+ * The generated ParameterSource depends on the JDBC driver's type converting strategy
 
-WIP
+### 1.8.2 EntityConvertibleSqlParameterSourceFactory
+ * Supports registration of ParameterSource Type Converters for various types.
+
+```JAVA
+@Configuration
+public class JdbcConfig extends JdbcPlusSqlConfiguration {
+    @Bean
+    @Override
+    public SqlParameterSourceFactory sqlParameterSourceFactory(
+        JdbcMappingContext jdbcMappingContext, JdbcConverter jdbcConverter, Dialect dialect) {
+
+	return new EntityConvertibleSqlParameterSourceFactory(
+		this.parameterSourceConverter(),
+                jdbcMappingContext,
+                jdbcConverter,
+                dialect.getIdentifierProcessing());
+    }
+
+    private ConvertibleParameterSourceFactory parameterSourceConverter() {
+        JdbcParameterSourceConverter converter = new DefaultJdbcParameterSourceConverter();
+        ConvertibleParameterSourceFactory parameterSourceFactory = new ConvertibleParameterSourceFactory(converter, null);
+        parameterSourceFactory.setPaddingIterableParam(true);
+        return parameterSourceFactory;
+    }
+}
+```
+
+### 1.8.3 ConvertibleParameterSourceFactory
+
+Create an `SqlParameterSource` with settings applied for `JdbcParameterSourceConverter`, `FallbackParameterSource`, and `PaddingIterable`.
+
+ * `JdbcParamaterSourceConverter` : Registers the Converter to be applied for ParameterSource Converting.
+ * `FallbackParameterSource` : Injects the strategy to handle cases where a required Parameter for SQL Binding is not present in the ParameterSource.
+ * `PaddingIterable` : Adjusts the number of binding parameters uniformly to reduce SQL Parsing overhead when binding Iterable (List, Set, Collection) parameters. It is mainly used for the WHERE IN condition.
+    * You can activate this settings via `parameterSourceFactory.setPaddingIterableParam(true);`
+    * You can set padding scope pattern via `this.setPaddingIterableBoundaries(...);`
+   > default boundaries: `new int[]{0, 1, 2, 3, 4, 8, 16, 32, 50, 100, 200, 300, 500, 1000, 1500, 2000}`
+
+```SQL
+SELECT *
+FROM n_order
+WHERE id in (:ids)
+```
+
+```
+mapParameterSource()
+    .add("ids", Arrays.asList("1", "2", "3", "4", "5", "6"));
+
+-->
+
+SELECT *
+FROM n_order
+WEHERE id IN (?, ?, ?, ?, ?, ?, ?, ?)
+
+-->
+
+SELECT *
+FROM n_order
+WEHERE id IN ("1", "2", "3", "4", "5", "6", "6", "6")
+```
+
+**This option is not applied in `Spring Data JDBC CrudRepository`**
+
+## 1.8.4 JdbcParameterSourceConverter (DefaultJdbcParameterSourceConverter)
+> This provides default converters. You can register custom converters and unwrappers as well.
+
+ * Default Converter
+     * `InstantParameterTypeConverter` : Convert `Instant` to `Date`
+     * `LocalDateTimeParameterTypeConverter` : Convert `LocalDateTime` to `Date`
+     * `LocalDateParamterTypeConverter` : Convert `LocalDate` to `Date`
+     * `ZonedDateTimeParamterTypeConverter` : Convert `ZonedDateTime` to `Date`
+     * `UuidToStringTypeConverter` : Convert `UUID` to `String`
+     * `EnumToNameConverter` : Convert `Enum` to `name`
+ * Unwrapper
+     * You can register an `Unwrapper` to unwrap wrapped values, such as `AggregateReference`
+     * If the unwrapper is applied, the unwrapped result is converted by `Converter`
+
+Converters and Unwrappers are matched and applied only to the exact type.
+If you need to define custom matching conditions, you can register a `ConditionalConverter` and a `ConditionalUnwrapper`
+By implmenting the `matches` method, the appropriate Converter and Unwrapper are selected based on the condition.
+
+**This feature is not applied to `Spring Data JDBC CrudRepository`**
+
+## 1.9 SqlTableAlias
+
+```JAVA
+@Value
+@Builder
+@Table("post")
+public class PostDto {
+    @Id
+    Long id;
+
+    @Column
+    Post post;
+
+    @SqlTableAlias("p_labels")
+    @MappedCollection(idColumn = "board_id")
+    Set<Label> labels;
+}
+```
+
+```kotlin
+// In custom SQL
+
+val sql = """
+SELECT ${sql.aggregateColumns(PostDto::class.java)}
+FROM n_post AS post
+LEFT OUTER JOIN n_label AS p_labels
+ON post.board_id = p_labels.board_id
+"""
+```
+
+`@SqlTableAlias` is a feature that allows you to specify a table's `AS` name in SQL.
+This can be used advantageously when writing custom SQL Statements.
+It can be applied to classes, fields, and methods.
+
+## 1.10 @SqlFunction
+
+`@SqlFunction` is an annotation that can be set on a field or a method.
+You can use it when you want to map a specific column to an SQL function.
+
+```JAVA
+@Table("n_order")
+@Getter
+@Builder
+public class Order {
+	@Id
+	private Long id;
+
+	@SqlFunction(expressions = {SqlFunction.COLUMN_NAME, "0"})
+	private Long price;
+
+	private OrderStatus status;
+
+	private String purchaserNo;
+
+	public void complete() {
+		this.status = OrderStatus.COMPLETED;
+	}
+}
+```
+
+This Entity creates
+
+```SQL
+`n_order`.`id` AS `id`,
+COALESCE(`n_order`.`price`, 0) AS `price`,
+`n_order`.`status` AS `status`,
+`n_order`.`purchaser_no` AS `purchaser_no`
+```
+
+This feature is helpful when setting a null default at the SQL level
+
+# 2. Spring Boot Starter Data JDBC Plus Repository
+ * This module provides some extended features for `Spring Data JDBC CrudRepository`
+
+## 2.1 JdbcRepository
+Spring Data JDBC CrudRepository provides `save` method (merge)
+However, it is necessary to directly call `insert` depending on the `@Id` generation strategy.
+The `JdbcRepository` is helpful when you want to directly call the `insert` and `update` methods.
+
+If you include the `spring-data-jdbc-plus-repository` dependency, you must declare `@Table` on your Entities.
+
+**Gradle**
+
+```groovy
+dependencies {
+    implementation("com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository:3.3.5")
+}
+```
+
+**Maven**
+```xml
+<dependency>
+	<groupId>org.springframework.boot</groupId>
+	<artifactId>com.navercorp.spring:spring-boot-starter-data-jdbc-plus-repository</artifactId>
+	<version>3.3.5</version>
+</dependency>
+```
+
+**Java Codes**
+
+```JAVA
+@Table("n_order")
+@Data
+public class Order {
+    @Id
+    @Column("order_no")
+    private Long orderNo;
+
+    @Column("price")
+    private long price;
+
+    @Column("purchaser_no")
+    private String purchaserNo;
+}
+
+public interface OrderRepository extends JdbcRepository<Order, Long> {
+}
+
+@Service
+public class OrderService {
+    private final OrderRepository repository;
+
+    public OrderService(OrderRepository repository) {
+        this.repository = repository;
+    }
+
+    public Order save(Order order) {
+        return this.repository.save(order);
+    }
+
+    // JdbcRepository 추가된 insert / update 메소드를 직접 사용
+    public Order insert(Order order) {
+        return this.repository.insert(order);
+    }
+  
+    public Order update(Order order) {
+        return this.repository.update(order);
+    }
+}
+```
+
+## 2.2 Reactive Type Support
+Spring Data JDBC does not support Reactive types (`Flux`, `Mono`) as the return type for extension methods.
+`Spring Boot Starter Data JDBC Plus Repository` provides support for declaring extension methods that return Reactive types with simple configuration.
+
+```yaml
+spring:
+  data:
+    jdbc:
+      plus:
+        repositories:
+          reactive-support: true
+```
+
+```JAVA
+public interface OrderRepository extends CrudRepository<Order, Long>, OrderRepositoryCustom {
+}
+
+public interface OrderRepositoryCustom {
+    Flux<Order> findOrders(String purchaserId);
+}
+```
+
+## 2.3 @SoftDeleteColumn
+
+```JAVA
+@Value
+@Builder
+@Table("article")
+static class SoftDeleteArticle {
+	@Id
+	Long id;
+
+	String contents;
+
+	@SoftDeleteColumn.Boolean(valueAsDeleted = "true")
+	boolean deleted;
+}
+```
+
+`@SoftDeleteColumn` is created to enable the SoftDelete feature.
+It works by overriding Spring Data JDBC's default `DELETE` functionality to execute an `UPDATE` on the corresponding field instead.
+It supports `boolean` and `String` types, and can be configured using `@SoftDeleteColumn.Boolean` or `@SodtDeleteColumn.String`, respectively
